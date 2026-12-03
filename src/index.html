@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海苹苹养老助手</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI','微软雅黑',system-ui,sans-serif}
+body{background:#faf4ef;color:#3a221a;padding:20px;font-size:16px;line-height:1.5}
+.app-container{max-width:1400px;margin:0 auto;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.05);padding:24px 32px 32px}
+.app-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid #f1e1d6;flex-wrap:wrap;gap:10px}
+.app-header h1{font-size:28px;font-weight:600;color:#a8301f;letter-spacing:1px}
+.app-header .sub{color:#9a7464;font-size:15px;margin-top:4px}
+.nav-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;background:#f6ece4;padding:10px 12px;border-radius:50px;border:1px solid #ecdcd1}
+.nav-tabs button{background:transparent;border:none;padding:12px 20px;font-size:15px;font-weight:500;color:#5c4033;border-radius:40px;cursor:pointer;transition:.2s;white-space:nowrap}
+.nav-tabs button:hover{background:#f4ddce}
+.nav-tabs button.active{background:#a8301f;color:#fff;box-shadow:0 6px 12px rgba(168,48,31,.18)}
+.module-panel{display:none;animation:fade .2s ease}
+.module-panel.active{display:block}
+@keyframes fade{from{opacity:.5}to{opacity:1}}
+.card{background:#fff;border:1px solid #ecdcd1;border-radius:20px;padding:24px 28px;margin-bottom:24px;box-shadow:0 4px 12px rgba(0,0,0,.02)}
+.card h2{font-size:22px;font-weight:600;margin-bottom:20px;color:#a8301f}
+.form-row{display:flex;flex-wrap:wrap;gap:16px 24px;margin-bottom:18px}
+.form-group{flex:1 1 200px;min-width:180px;display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:15px;font-weight:500;color:#4a332a}
+.form-group input,.form-group select,.form-group textarea{padding:13px 16px;border:1px solid #e3c6b4;border-radius:14px;font-size:16px;background:#fdf8f3;outline:none;width:100%;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#a8301f;background:#fff;box-shadow:0 0 0 3px rgba(168,48,31,.12)}
+textarea{resize:vertical;min-height:76px}
+.btn{padding:13px 26px;border-radius:40px;border:1px solid #e6cdbd;font-size:16px;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#f6e8df;color:#a8301f}
+.btn:hover{background:#f4ddce;transform:translateY(-1px)}
+.btn-primary{background:#a8301f;color:#fff;border:none;box-shadow:0 8px 16px rgba(168,48,31,.22)}
+.btn-primary:hover{background:#8b1f12}
+.btn-danger{background:#b22222;color:#fff;border:none}
+.btn-danger:hover{background:#8b1a1a}
+.btn-success{background:#2a6b4e;color:#fff;border:none}
+.btn-sm{padding:7px 14px;font-size:14px;border-radius:30px}
+.btn-group{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}
+.data-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.data-table th{text-align:left;padding:13px 12px;background:#f8ece6;color:#a8301f;font-weight:600;border-bottom:2px solid #e6cdbd}
+.data-table td{padding:11px 12px;border-bottom:1px solid #f1e1d6;vertical-align:middle}
+.data-table tr:hover{background:#fdf3ec}
+.search-bar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center}
+.search-bar input,.search-bar select{padding:13px 18px;border-radius:40px;border:1px solid #e3c6b4;font-size:16px;flex:1 1 200px;background:#fdf8f3;outline:none}
+.tag{display:inline-block;padding:4px 12px;border-radius:40px;font-size:13px;font-weight:500;background:#f1e1d6;color:#4a332a}
+.tag-warning{background:#fff3e0;color:#b45b0a}
+.tag-danger{background:#ffeaea;color:#b22222}
+.tag-success{background:#e6f4ec;color:#2a6b4e}
+.hint{color:#9a7464;font-size:14px;margin-top:4px}
+.empty-state{text-align:center;padding:40px 20px;color:#a89489;font-size:16px}
+.plan-section{margin-bottom:20px;padding:16px 18px;background:#fdf8f3;border:1px solid #ecdcd1;border-radius:14px}
+.plan-section h3{font-size:18px;color:#a8301f;margin-bottom:10px;border-left:4px solid #a8301f;padding-left:10px}
+.plan-section p,.plan-section li{font-size:15px;color:#4a332a;line-height:1.8;margin-left:4px}
+.plan-section ul{padding-left:22px}
+.med-card{border:2px solid #a8301f;border-radius:14px;padding:18px 22px;margin-bottom:16px;page-break-inside:avoid}
+.med-card h4{font-size:18px;color:#a8301f;margin-bottom:8px}
+.med-card p{font-size:15px;line-height:1.8}
+img.ulcer-img{max-width:160px;max-height:160px;border-radius:10px;border:1px solid #e6cdbd;object-fit:cover}
+
+.subhead{font-size:16px;font-weight:600;color:#a8301f;margin:6px 0 14px;padding-left:10px;border-left:4px solid #a8301f}
+.subhead .req{color:#b22222;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.chip{display:inline-block;padding:7px 16px;border:1px solid #e3c6b4;border-radius:30px;font-size:14px;color:#4a332a;background:#fdf8f3;cursor:pointer;transition:.15s;user-select:none}
+.chip:hover{border-color:#a8301f;color:#a8301f}
+.chip-on{background:#a8301f;color:#fff;border-color:#a8301f}
+.readonly-box{padding:13px 16px;border:1px solid #e3c6b4;border-radius:14px;background:#f7e7da;font-size:16px;color:#a8301f;font-weight:600;min-height:48px;display:flex;align-items:center}
+.form-group .bmi-tip{font-size:13px;color:#9a7464;margin-left:8px;font-weight:400}
+
+@media print{
+body{background:#fff;padding:0;margin:0;font-size:13px}
+.app-container{box-shadow:none;padding:0;max-width:100%;border-radius:0}
+.nav-tabs,.btn,.btn-group,.search-bar,.no-print,.app-header .hint{display:none!important}
+.module-panel{display:block!important}
+.card{box-shadow:none;border:1px solid #ddd;border-radius:0;page-break-inside:avoid;margin-bottom:16px;padding:16px}
+.data-table th{background:#f0f0f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print-only{display:block}
+}
+.print-only{display:none}
+@media(max-width:800px){.app-container{padding:16px}.nav-tabs button{padding:10px 14px;font-size:14px}.card{padding:18px}.form-group{flex:1 1 100%}}
+
+.time-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.time-checks label{display:inline-flex;align-items:center;gap:4px;border:1px solid #e2cabb;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;background:#f6ece4;user-select:none}
+.time-checks label.sel,.time-checks label:has(input:checked){border-color:#a8301f;background:#f4dbcc;color:#a8301f;font-weight:600}
+.time-checks input{margin:0}
+.med-time-custom{flex:1 1 170px;min-width:150px}
+.med-elder-block{margin-bottom:18px}
+.med-elder-head{background:#f7e7da;border-left:4px solid #a8301f;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-weight:600;color:#a8301f}
+
+/* ===== 红暖主题精修增强（仅外观，不改功能） ===== */
+.app-container{background:linear-gradient(180deg,#fffaf7,#fdf5ef);box-shadow:0 10px 40px rgba(168,48,31,.08)}
+.app-header{border-bottom:2px solid #f1ddce}
+.app-header h1{background:linear-gradient(92deg,#c0392b,#e0642f);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.app-header .sub{color:#b07a63}
+.card{background:linear-gradient(180deg,#fffdfb,#fffaf6);border:1px solid #f0ddcf;box-shadow:0 6px 18px rgba(168,48,31,.05);border-left:4px solid #d9584a;transition:.2s}
+.card:hover{box-shadow:0 10px 26px rgba(168,48,31,.10)}
+.card h2{color:#9c2818;font-weight:700}
+.nav-tabs{background:#f8ece3;border:1px solid #f0dccf}
+.nav-tabs button{color:#7a4a38;font-weight:600}
+.nav-tabs button:hover{background:#f6ddce}
+.btn{box-shadow:0 3px 10px rgba(168,48,31,.08)}
+.btn-primary{background:linear-gradient(135deg,#c0392b,#a8301f);box-shadow:0 8px 18px rgba(168,48,31,.25)}
+.btn-danger{background:linear-gradient(135deg,#d64541,#b22222)}
+.btn-success{background:linear-gradient(135deg,#3a8b66,#2a6b4e)}
+.btn:hover{transform:translateY(-2px)}
+.plan-section h3,.subhead,.med-elder-head,.med-card h4{color:#9c2818;border-left-color:#c0392b}
+.med-card{border-color:#d9584a}
+/* —— 字色可读性兜底：实心按钮/选中态文字强制白色，浅底文字深字 —— */
+.btn-primary,.btn-primary:hover,.btn-danger,.btn-danger:hover,.btn-success,.btn-success:hover,
+.nav-tabs button.active,.chip-on,.time-checks label.sel,.time-checks label:has(input:checked){
+  color:#ffffff !important}
+.btn,.btn:hover,.chip,.btn-sm:not(.btn-primary):not(.btn-danger):not(.btn-success){color:#9c2818}
+.btn-sm.btn-danger{color:#ffffff !important}
+
+/* 防误触删除确认弹窗 */
+#dcMask{position:fixed;inset:0;background:rgba(60,20,12,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;animation:dcFade .18s ease}
+.dc-box{background:#fffdfb;border-radius:16px;max-width:430px;width:100%;box-shadow:0 18px 50px rgba(120,30,20,.35);overflow:hidden;border-top:6px solid #b22222}
+.dc-head{padding:18px 22px 6px;font-size:19px;font-weight:800;color:#b22222}
+.dc-body{padding:8px 22px 12px;font-size:15px;line-height:1.7;color:#5a3a2e}
+.dc-tip{margin:0 16px;padding:10px 14px;background:#fff4e6;border-radius:10px;font-size:13px;color:#9a5a1f}
+.dc-tip .dc-cd{color:#b22222;font-size:15px}
+.dc-btns{display:flex;gap:12px;padding:16px 22px 22px}
+.dc-btns button{flex:1;border:none;border-radius:10px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.dc-cancel{background:#f3e6df;color:#7a4a36}
+.dc-cancel:hover{background:#ead7cc}
+.dc-ok{background:linear-gradient(135deg,#d64541,#a5181a);color:#ffffff !important;transition:opacity .2s}
+.dc-ok:disabled{opacity:.5;cursor:not-allowed}
+.dc-ok:not(:disabled):hover{filter:brightness(1.05)}
+@keyframes dcFade{from{opacity:0}to{opacity:1}}
+</style>
+<style id="assessGroupCss">
+.assess-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 14px}
+.assess-toolbar .assess-search{flex:1 1 220px;min-width:160px;padding:9px 14px;border:1px solid #e3c6b4;border-radius:12px;font-size:15px;color:#4a332a;background:#fff}
+.assess-toolbar .assess-filter{padding:9px 12px;border:1px solid #e3c6b4;border-radius:12px;font-size:15px;color:#4a332a;background:#fff}
+.assess-stats{margin:2px 0 14px;color:#7a5b4d;font-size:15px}
+.assess-stats b{color:#9c2818}
+.assess-group{border:1px solid #f0ddcf;border-radius:16px;margin-bottom:14px;overflow:hidden;background:#fffdfb}
+.assess-group-head{display:flex;align-items:center;gap:12px;padding:13px 18px;cursor:pointer;background:#f8ece6;border-bottom:1px solid #f1e1d6}
+.assess-group-head:hover{background:#f4e2d8}
+.assess-caret{display:inline-block;transition:.2s;color:#9c2818;font-size:14px}
+.assess-group.collapsed .assess-caret{transform:rotate(-90deg)}
+.assess-group.collapsed .assess-group-body{display:none}
+.assess-group.collapsed .assess-group-head{border-bottom:none}
+.assess-ename{font-size:17px;font-weight:700;color:#9c2818}
+.assess-eroom{color:#7a5b4d;font-size:14px}
+.assess-ecnt{color:#a89489;font-size:13px;margin-left:auto}
+.assess-group-body{padding:4px 14px 12px}
+.tag-first{background:#e6f4ec;color:#2a6b4e}
+.tag-re{background:#fff3e0;color:#b45b0a}
+@media(max-width:800px){.assess-ecnt{display:none}}
+</style>
+</head>
+<body>
+<div class="app-container">
+<header class="app-header">
+<div>
+<h1>海苹苹养老助手</h1>
+<div class="sub">内部管理 · 本地存储 · 照护方案一键生成</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="hint">数据自动保存至浏览器</span><button class="btn btn-sm" id="exportDataBtn">⬇️ 导出备份</button><button class="btn btn-sm" id="importDataBtn">⬆️ 导入备份</button><input type="file" id="importDataFile" accept=".json" style="display:none"></div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+<button class="active" data-module="module1">1. 长者档案</button>
+<button data-module="module2">2. 综合评估</button>
+<button data-module="module3">3. 照护方案</button>
+<button data-module="module4">4. 风险台账</button>
+<button data-module="module6">5. 服务记录</button>
+<button data-module="module7">6. 压疮专项</button>
+<button data-module="module8">7. 用药登记</button>
+</nav>
+
+<!-- 模块1：长者健康档案管理 -->
+<section id="module1" class="module-panel active">
+<div class="card">
+<h2>📋 长者健康档案 · 信息采集</h2>
+
+<div class="subhead">一、基本信息（带 * 为必填）</div>
+<div class="form-row">
+<div class="form-group"><label>姓名 <span style="color:#b22222">*</span></label><input type="text" id="elderName" placeholder="如：张秀兰"></div>
+<div class="form-group"><label>性别</label><select id="elderGender"><option value="女">女</option><option value="男">男</option></select></div>
+<div class="form-group"><label>年龄</label><input type="number" id="elderAge" placeholder="如：82"></div>
+<div class="form-group"><label>出生日期</label><input type="date" id="elderBirthday"></div>
+<div class="form-group"><label>民族</label><input type="text" id="elderNation" placeholder="如：汉族"></div>
+<div class="form-group"><label>籍贯</label><input type="text" id="elderNative" placeholder="如：辽宁葫芦岛"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>婚姻状况</label><select id="elderMarital"><option value="未婚">未婚</option><option value="已婚">已婚</option><option value="丧偶">丧偶</option><option value="离异">离异</option></select></div>
+<div class="form-group"><label>文化程度</label><select id="elderEducation"><option value="文盲/半文盲">文盲/半文盲</option><option value="小学">小学</option><option value="初中">初中</option><option value="高中/中专">高中/中专</option><option value="大专及以上">大专及以上</option></select></div>
+<div class="form-group" style="flex:2"><label>身份证号 / 健康档案号</label><input type="text" id="elderIdNo" placeholder="用于身份识别与档案唯一性"></div>
+</div>
+
+<div class="subhead">二、联系方式</div>
+<div class="form-row">
+<div class="form-group"><label>本人电话</label><input type="text" id="elderPhone" placeholder="如：138****0000"></div>
+<div class="form-group"><label>紧急联系人</label><input type="text" id="elderContact" placeholder="如：张小明"></div>
+<div class="form-group"><label>与长者关系</label><input type="text" id="elderRelation" placeholder="如：儿子"></div>
+<div class="form-group"><label>紧急联系电话</label><input type="text" id="elderContactPhone" placeholder="如：139****8888"></div>
+</div>
+
+<div class="subhead">三、入住与照护信息</div>
+<div class="form-row">
+<div class="form-group"><label>入住日期</label><input type="date" id="elderCheckin"></div>
+<div class="form-group"><label>护理等级</label><select id="elderCareLevel"><option value="自理">自理</option><option value="半护理">半护理</option><option value="全护理">全护理</option><option value="专护">专护</option></select></div>
+<div class="form-group"><label>房间/床位</label><input type="text" id="elderRoom" placeholder="如：301-2"></div>
+<div class="form-group"><label>医保/付费类型</label><select id="elderPayType"><option value="自费">自费</option><option value="职工医保">职工医保</option><option value="居民医保">居民医保</option><option value="长护险">长护险</option><option value="特困供养">特困供养</option></select></div>
+<div class="form-group"><label>责任护理员</label><input type="text" id="elderNurse" placeholder="如：李阿姨"></div>
+</div>
+
+<div class="subhead">四、身体基本指标（填身高体重自动算 BMI）</div>
+<div class="form-row">
+<div class="form-group"><label>身高(cm)</label><input type="number" id="elderHeight" step="0.1" placeholder="如：160"></div>
+<div class="form-group"><label>体重(kg)</label><input type="number" id="elderWeight" step="0.1" placeholder="如：52"></div>
+<div class="form-group"><label>BMI（自动）</label><div class="readonly-box"><span id="bmiValue">—</span><span class="bmi-tip" id="bmiTip"></span></div></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>视力状况</label><select id="elderVision"><option value="正常">正常</option><option value="视力减退">视力减退</option><option value="白内障/术后">白内障/术后</option><option value="失明">失明</option></select></div>
+<div class="form-group"><label>听力状况</label><select id="elderHearing"><option value="正常">正常</option><option value="听力减退">听力减退</option><option value="佩戴助听器">佩戴助听器</option><option value="失聪">失聪</option></select></div>
+<div class="form-group"><label>口腔/义齿</label><select id="elderTeeth"><option value="健全">牙齿健全</option><option value="部分缺失">部分缺失</option><option value="佩戴义齿">佩戴义齿</option><option value="全口义齿">全口义齿</option></select></div>
+<div class="form-group"><label>小便控制</label><select id="elderExcretion"><option value="正常">正常</option><option value="偶有小便失禁">偶有小便失禁</option><option value="频繁尿失禁">频繁尿失禁</option><option value="急迫性尿失禁">急迫性尿失禁</option><option value="完全尿失禁">完全尿失禁</option><option value="留置导尿">留置导尿</option><option value="膀胱造瘘">膀胱造瘘</option><option value="需协助如厕">需协助如厕</option></select></div><div class="form-group"><label>大便控制</label><select id="elderExcretionBowel"><option value="正常">正常</option><option value="偶有大便失禁">偶有大便失禁</option><option value="频繁大便失禁">频繁大便失禁</option><option value="完全大便失禁">完全大便失禁</option><option value="便秘">便秘</option><option value="腹泻">腹泻</option><option value="溢出性失禁(便秘嵌塞)">溢出性失禁(便秘嵌塞)</option><option value="肠造瘘(人工肛门)">肠造瘘(人工肛门)</option><option value="需协助排便">需协助排便</option></select></div>
+</div>
+
+<div class="subhead">五、健康与病史（点击标签可多选，也可在文本框补充）</div>
+<div class="form-group" style="margin-bottom:14px"><label>既往病史</label><div class="chips" id="elderHistoryChips"></div><textarea id="elderHistory" placeholder="补充说明（发病时间、控制情况等）" style="margin-top:6px"></textarea></div>
+<div class="form-row">
+<div class="form-group" style="flex:2"><label>慢病管理方案</label><textarea id="elderChronic" placeholder="如：高血压每日监测，糖尿病饮食控制"></textarea></div>
+</div>
+<div class="form-row">
+<div class="form-group" style="flex:2"><label>手术/住院史</label><input type="text" id="elderSurgery" placeholder="如：2019年股骨骨折内固定"></div>
+<div class="form-group" style="flex:2"><label>目前用药/治疗</label><input type="text" id="elderCurrentMed" placeholder="如：每日口服降压药（详见用药登记）"></div>
+</div>
+<div class="form-group" style="margin-bottom:14px"><label>过敏史（药物/食物）</label><div class="chips" id="elderAllergyChips"></div><input type="text" id="elderAllergy" placeholder="补充其他过敏原" style="margin-top:6px"></div>
+
+<div class="subhead">六、饮食与吞咽</div>
+<div class="form-row">
+<div class="form-group"><label>饮食类型</label><select id="elderDietType"><option value="普食">普食</option><option value="软食">软食</option><option value="半流食">半流食</option><option value="流食">流食</option><option value="鼻饲">鼻饲</option></select></div>
+<div class="form-group"><label>吞咽情况</label><select id="elderSwallow"><option value="正常">正常</option><option value="偶有呛咳">偶有呛咳</option><option value="易呛咳">易呛咳</option><option value="吞咽困难">吞咽困难</option></select></div>
+<div class="form-group" style="flex:2"><label>特殊饮食</label><input type="text" id="elderSpecialDiet" placeholder="如：糖尿病餐、低盐低脂、清真"></div>
+</div>
+
+<div class="subhead">七、认知沟通与生活习惯</div>
+<div class="form-row">
+<div class="form-group"><label>沟通语言</label><select id="elderLanguage"><option value="普通话">普通话</option><option value="本地方言">本地方言</option><option value="其它方言">其它方言</option><option value="需手语/书写">需手语/书写</option></select></div>
+<div class="form-group"><label>认知记忆</label><select id="elderCognition"><option value="清晰">清晰</option><option value="偶有健忘">偶有健忘</option><option value="定向力下降">定向力下降</option><option value="明显障碍">明显障碍</option></select></div>
+<div class="form-group"><label>情绪性格</label><input type="text" id="elderMood" placeholder="如：温和、喜静"></div>
+<div class="form-group"><label>宗教信仰</label><input type="text" id="elderReligion" placeholder="无则填无"></div>
+</div>
+<div class="form-row">
+<div class="form-group" style="flex:2"><label>生活习惯</label><input type="text" id="elderHabit" placeholder="如：喜清淡、早睡、需午休"></div>
+<div class="form-group" style="flex:2"><label>兴趣/爱好</label><input type="text" id="elderHobby" placeholder="如：听戏、下棋"></div>
+<div class="form-group"><label>吸烟饮酒</label><select id="elderSmokeDrink"><option value="无">无</option><option value="吸烟">吸烟</option><option value="饮酒">饮酒</option><option value="两者皆有">两者皆有</option></select></div>
+</div>
+
+<div class="btn-group">
+<button class="btn btn-primary" id="saveElderBtn">💾 保存档案</button>
+<button class="btn" id="clearElderFormBtn">清空表单</button>
+<span class="hint" id="elderFormState"></span>
+</div>
+</div>
+
+<div class="card">
+<h2>🔍 档案查询</h2>
+<div class="search-bar">
+<input type="text" id="searchElderInput" placeholder="输入姓名或房间号搜索...">
+<button class="btn btn-sm" id="searchElderBtn">搜索</button>
+</div>
+<div id="elderListContainer"></div>
+</div>
+</section>
+
+<!-- 模块2：个性化综合评估 -->
+<section id="module2" class="module-panel">
+<div class="card">
+<h2>📝 综合评估（内部）</h2>
+<div class="form-row">
+<div class="form-group"><label>选择长者 *</label><select id="assessElderSelect"><option value="">请选择长者</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>评估类型</label><select id="assessType"><option value="首次评估">首次评估</option><option value="常规复评">常规复评</option><option value="状态变化即时复评">状态变化即时复评</option></select></div>
+<div class="form-group"><label>评估员</label><input type="text" id="assessStaff" placeholder="如：王评估员"></div>
+<div class="form-group"><label>评估日期</label><input type="date" id="assessDate"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>能力等级 / 民政失能等级（GB/T 42195-2022）</label><select id="assessDisability"><option value="未评估">未评估</option><option value="0级 能力完好">0级 能力完好（总分90）</option><option value="1级 轻度失能">1级 轻度失能（66-89）</option><option value="2级 中度失能">2级 中度失能（46-65）</option><option value="3级 重度失能">3级 重度失能（30-45）</option><option value="4级 完全失能">4级 完全失能（0-29）</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>身体能力</label><select id="assessPhysical"><option value="自理">自理</option><option value="部分依赖">部分依赖</option><option value="完全依赖">完全依赖</option></select></div>
+<div class="form-group"><label>吞咽风险</label><select id="assessSwallow"><option value="低">低</option><option value="中">中</option><option value="高">高</option></select></div>
+<div class="form-group"><label>跌倒风险</label><select id="assessFall"><option value="低">低</option><option value="中">中</option><option value="高">高</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>认知精神状态</label><select id="assessCognitive"><option value="正常">正常</option><option value="轻度认知障碍">轻度认知障碍</option><option value="中重度认知障碍">中重度认知障碍</option></select></div>
+<div class="form-group"><label>居住环境风险</label><select id="assessEnvironment"><option value="低">低</option><option value="中">中</option><option value="高">高</option></select></div>
+</div>
+<div class="card">
+<h2>能力评估打分（GB/T 42195-2022 简化辅助）</h2>
+<p class="hint" style="margin-bottom:14px">严格按 GB/T 42195-2022 <b>四大维度、26 项二级指标</b>打分（多数项 0-4 分，特殊项更低），自动累加并按官方分界（90 / 66-89 / 46-65 / 30-45 / 0-29）判定等级，含国标<b>昏迷直接完全失能</b>与<b>痴呆/精神障碍/30天内≥2次风险事件上调一级</b>规则。<b>正式等级须由有资质评估机构按国标出具</b>，本表仅作机构内部辅助参考。</p>
+<div id="assessScoreBox"></div>
+<div class="form-row" style="margin-top:12px">
+<label style="display:flex;align-items:center;gap:8px;flex:1 1 240px;font-size:15px"><input type="checkbox" id="adjDementia"> 确诊痴呆/精神行为障碍（国标：原等级上调一级）</label>
+<label style="display:flex;align-items:center;gap:8px;flex:1 1 240px;font-size:15px"><input type="checkbox" id="adjRisk2"> 近30天发生≥2次照护风险事件（国标：原等级上调一级）</label>
+</div>
+<div class="readonly-box" style="margin-top:8px">当前总分：<span id="assessTotal">90</span>/90（4维26项） ｜ 能力等级：<span id="assessGrade">0级 能力完好</span></div>
+<div class="btn-group"><button class="btn btn-sm" id="applyGradeBtn">按打分自动填入选定等级</button><button class="btn btn-sm" id="resetScoreBtn">全部重置为完好</button></div>
+</div>
+<div class="card" style="margin-top:18px">
+<h2>🩺 老年综合评估（CGA）专项筛查</h2>
+<p class="hint">依据 <b>WS/T 888-2026</b>《医疗机构老年综合评估技术操作标准》、<b>MZ/T 185-2021</b>《养老机构预防老年人跌倒基本规范》、<b>WS/T 802-2022</b>《中国健康老年人标准》做风险量化筛查。结果自动写入本条评估记录，并联动风险台账与照护方案。</p>
+<div class="subhead" style="margin-top:14px">① Morse 跌倒风险评估量表（MZ/T 185-2021 附录A，0-125 分；≥45 高危 / 25-44 中危 / ≤24 低危）</div>
+<div id="morseBox"></div>
+<div class="readonly-box" style="margin-top:6px">跌倒总分：<span id="morseTotal">0</span> ｜ 跌倒风险：<span id="morseLevel">低风险</span></div>
+<div class="subhead" style="margin-top:16px">② MNA-SF 微型营养评估简表（0-14 分；12-14 正常 / 8-11 营养风险 / ≤7 营养不良）</div>
+<div id="mnaBox"></div>
+<div class="readonly-box" style="margin-top:6px">营养总分：<span id="mnaTotal">14</span> ｜ 营养判定：<span id="mnaLevel">营养状况正常</span></div>
+<div class="subhead" style="margin-top:16px">③ GDS-15 老年抑郁量表（WS/T 802-2022，0-15 分；0-8 正常 / 9-11 中度 / 12-15 重度）</div>
+<div id="gdsBox"></div>
+<div class="readonly-box" style="margin-top:6px">抑郁总分：<span id="gdsTotal">0</span> ｜ 抑郁判定：<span id="gdsLevel">正常</span></div>
+</div>
+<div class="btn-group"><button class="btn btn-primary" id="saveAssessBtn">💾 保存评估</button></div>
+</div>
+<div class="card">
+<h2>📊 已保存评估</h2>
+<div id="assessListContainer"></div>
+</div>
+<div class="card">
+<h2>⏰ 复评提醒</h2>
+<p class="hint">国标要求：首次评估后<b>至少每 12 个月</b>定期复评，身体状况重大变化应即时评估。本工具按能力等级（重度90天／中度180天／轻度270天／完好365天）缩短内部复评节奏以便管理，尚无评估的长者按建档后30天提醒首评。</p>
+<div id="reminderContainer"></div>
+</div>
+</section>
+
+<!-- 模块3：照护方案（核心） -->
+<section id="module3" class="module-panel">
+<div class="card">
+<h2>📄 一键生成照护方案</h2>
+<div class="form-row">
+<div class="form-group"><label>选择长者 *</label><select id="carePlanElderSelect"><option value="">请选择长者</option></select></div>
+</div>
+<div class="btn-group">
+<button class="btn btn-primary" id="generateCarePlanBtn">⚡ 自动生成照护方案</button>
+<button class="btn btn-primary" id="savePlanBtn">💾 保存方案</button>
+</div>
+<div id="carePlanOutput" style="margin-top:24px;"></div>
+</div>
+<div class="card">
+<h2>🗂️ 已保存照护方案</h2>
+<div class="hint">方案存档保存在本机浏览器，可随时「查看」调回或「删除」；导出/导入备份时会一并包含。</div>
+<div id="planListContainer"></div>
+</div>
+</section>
+
+<!-- 模块4：风险台账管理 -->
+<section id="module4" class="module-panel">
+<div class="card">
+<h2>⚠️ 风险台账</h2>
+<div class="search-bar">
+<select id="riskElderFilter"><option value="">全部长者</option></select>
+<button class="btn btn-sm" id="refreshRiskBtn">刷新</button>
+</div>
+<div id="riskTableContainer"></div>
+</div>
+</section>
+
+<!-- 模块6：服务记录台账 -->
+<section id="module6" class="module-panel">
+<div class="card">
+<h2>📝 服务记录（查房/巡访）</h2>
+<div class="form-row">
+<div class="form-group"><label>选择长者 *</label><select id="serviceElderSelect"><option value="">请选择长者</option></select></div>
+<div class="form-group"><label>记录日期</label><input type="date" id="serviceDate"></div>
+<div class="form-group"><label>服务方式</label><select id="serviceMethod"><option value="">请选择</option><option>居家上门服务</option><option>站内查房</option><option>日间巡访</option><option>电话随访</option><option>视频随访</option><option>紧急处理</option></select></div>
+</div>
+<div class="form-group" style="margin-bottom:14px"><label>服务项目（可多选）</label><div class="chips" id="serviceItemChips"><span class="chip">生活照料</span><span class="chip">饮食协助</span><span class="chip">进食喂饭</span><span class="chip">鼻饲护理</span><span class="chip">饮水照护</span><span class="chip">排泄护理</span><span class="chip">大小便护理</span><span class="chip">会阴护理</span><span class="chip">清洁更衣</span><span class="chip">洗漱沐浴</span><span class="chip">修剪指甲</span><span class="chip">口腔护理</span><span class="chip">翻身拍背</span><span class="chip">体位转移</span><span class="chip">压疮护理</span><span class="chip">管路护理</span><span class="chip">用药协助</span><span class="chip">生命体征监测</span><span class="chip">康复训练</span><span class="chip">肢体功能锻炼</span><span class="chip">心理慰藉</span><span class="chip">陪同就医</span><span class="chip">陪同散步</span><span class="chip">文娱活动</span><span class="chip">环境整理</span><span class="chip">安全巡视</span><span class="chip">居家安全排查</span></div></div>
+<div class="form-row">
+<div class="form-group"><label>服务人员</label><input type="text" id="serviceStaff" placeholder="如：李阿姨"></div>
+<div class="form-group"><label>本次耗时(分钟)</label><input type="number" id="serviceDuration" placeholder="如：30"></div>
+<div class="form-group"><label>服务地点</label><input type="text" id="serviceLocation" placeholder="如：3栋201房 / 站内"></div>
+</div>
+<div class="form-group" style="margin-bottom:14px"><label>生命体征（选填）</label><div class="form-row">
+<div class="form-group"><input type="text" id="serviceTemp" placeholder="体温℃ 如36.8"></div>
+<div class="form-group"><input type="text" id="serviceBP" placeholder="血压 如130/80"></div>
+<div class="form-group"><input type="text" id="servicePulse" placeholder="脉搏 次/分"></div>
+<div class="form-group"><input type="text" id="serviceResp" placeholder="呼吸 次/分"></div>
+<div class="form-group"><input type="text" id="serviceSpo2" placeholder="血氧% "></div>
+<div class="form-group"><input type="text" id="serviceGlucose" placeholder="血糖 mmol/L"></div>
+</div></div>
+<label style="display:block;margin-bottom:8px;color:#a8301f;font-weight:600">长者状况评估</label>
+<div class="form-row">
+<div class="form-group"><label>进食情况</label><select id="serviceEat"><option value="">请选择</option><option>正常</option><option>减退</option><option>拒食</option><option>鼻饲</option></select></div>
+<div class="form-group"><label>睡眠情况</label><select id="serviceSleep"><option value="">请选择</option><option>良好</option><option>一般</option><option>较差</option><option>失眠</option><option>嗜睡</option></select></div>
+<div class="form-group"><label>排泄情况</label><select id="serviceExcrete"><option value="">请选择</option><option>正常</option><option>便秘</option><option>腹泻</option><option>失禁</option><option>留置尿管</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>精神状态</label><select id="serviceMind"><option value="">请选择</option><option>清醒良好</option><option>一般</option><option>精神萎靡</option><option>嗜睡</option><option>意识模糊</option></select></div>
+<div class="form-group"><label>情绪状态</label><select id="serviceMood"><option value="">请选择</option><option>稳定愉悦</option><option>平静</option><option>焦虑</option><option>情绪低落</option><option>易怒</option><option>淡漠</option></select></div>
+<div class="form-group"><label>皮肤/管路情况</label><input type="text" id="serviceSkin" placeholder="如：皮肤完好，管路通畅"></div>
+</div>
+<div class="form-row">
+<div class="form-group" style="flex:1"><label>身体情况 / 异常变化 / 服务过程 *</label><textarea id="serviceNote" placeholder="如：精神良好，午餐进食正常，陪伴散步20分钟，无异常"></textarea></div>
+</div>
+<div class="form-row">
+<div class="form-group" style="flex:1"><label>需跟进 / 下次注意事项</label><textarea id="serviceFollowup" placeholder="如：明日复测血压；提醒家属补足尿不湿"></textarea></div>
+</div>
+<div class="form-row" style="align-items:flex-end">
+<div class="form-group" style="max-width:200px"><label>是否需上报</label><label style="display:flex;align-items:center;gap:6px;font-weight:400;padding:8px 0"><input type="checkbox" id="serviceNeedReport" style="width:auto">需上报/交接班</label></div>
+<div class="form-group" style="flex:1"><label>上报对象 / 交接说明</label><input type="text" id="serviceReportTo" placeholder="如：报王护士长 / 交夜班关注跌倒"></div>
+</div>
+<div class="btn-group"><button class="btn btn-primary" id="saveServiceBtn">💾 保存记录</button></div>
+</div>
+<div class="card">
+<h2>📋 历史服务记录</h2>
+<div class="search-bar">
+<select id="serviceFilterElder"><option value="">全部长者</option></select>
+<select id="serviceFilterMethod"><option value="">全部服务方式</option><option>居家上门服务</option><option>站内查房</option><option>日间巡访</option><option>电话随访</option><option>视频随访</option><option>紧急处理</option></select>
+<button class="btn btn-sm" id="refreshServiceBtn">刷新</button>
+</div>
+<div id="serviceStatBar" class="hint" style="margin:6px 0 10px;color:#5b6b7d"></div>
+<div id="serviceListContainer"></div>
+</div>
+</section>
+
+<!-- 模块7：压疮专项管理 -->
+<section id="module7" class="module-panel">
+<div class="card">
+<h2>🩹 压疮记录</h2>
+<div class="form-row">
+<div class="form-group"><label>选择长者 *</label><select id="pressureElderSelect"><option value="">请选择长者</option></select></div>
+<div class="form-group"><label>压疮位置</label><input type="text" id="pressureLocation" placeholder="如：骶尾部"></div>
+<div class="form-group"><label>分期</label><select id="pressureStage"><option value="I期">I期</option><option value="II期">II期</option><option value="III期">III期</option><option value="IV期">IV期</option><option value="不可分期">不可分期</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>长(cm)</label><input type="number" id="pressureLength" step="0.1"></div>
+<div class="form-group"><label>宽(cm)</label><input type="number" id="pressureWidth" step="0.1"></div>
+<div class="form-group"><label>深(cm)</label><input type="number" id="pressureDepth" step="0.1"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>渗液情况</label><input type="text" id="pressureExudate" placeholder="如：少量浆液性"></div>
+<div class="form-group"><label>换药方式</label><input type="text" id="pressureDressing" placeholder="如：泡沫敷料"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Braden压疮风险评分</label><select id="pressureBraden"><option value="">未评估</option><option value="23-28 低危">23-28 低危</option><option value="19-22 中危">19-22 中危</option><option value="15-18 高危">15-18 高危</option><option value="≤14 极高危">≤14 极高危</option></select></div>
+<div class="form-group"><label>疼痛评分(NRS 0-10)</label><input type="number" id="pressurePain" min="0" max="10" placeholder="0-10"></div>
+<div class="form-group"><label>转归状态</label><select id="pressureResult"><option value="进展中">进展中</option><option value="稳定">稳定</option><option value="好转">好转</option><option value="已愈合">已愈合</option></select></div>
+<div class="form-group"><label>本次换药日期</label><input type="date" id="pressureCareDate"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>上传图片</label><input type="file" id="pressureImage" accept="image/*"><div class="hint">图片转Base64仅本地存储</div></div>
+</div>
+<div class="btn-group">
+<button class="btn btn-primary" id="savePressureBtn">💾 保存压疮记录</button>
+</div>
+</div>
+<div class="card">
+<h2>📊 历史压疮记录</h2>
+<div id="pressureListContainer">
+<div id="ulcerToolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+<input type="text" id="ulcerSearchInput" placeholder="搜索长者姓名 / 房间 / 压疮部位" style="flex:1;min-width:180px;margin:0">
+<span id="ulcerStats" style="font-size:13px;color:#8a5a48;white-space:nowrap"></span>
+<button class="btn btn-sm" id="ulcerExpandAll">全部展开</button>
+<button class="btn btn-sm" id="ulcerCollapseAll">全部收起</button>
+</div>
+<div id="ulcerListBody"></div>
+</div>
+</div>
+</section>
+
+<!-- 模块8：用药登记台账 -->
+<section id="module8" class="module-panel">
+<div class="card">
+<h2>💊 用药登记</h2>
+<div class="form-row">
+<div class="form-group"><label>选择长者 *</label><select id="medElderSelect"><option value="">请选择长者</option></select></div>
+<div class="form-group"><label>药品名称 *</label><input type="text" id="medName" placeholder="如：苯磺酸氨氯地平"></div>
+<div class="form-group"><label>品牌厂家</label><input type="text" id="medBrand" placeholder="如：辉瑞"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>规格</label><input type="text" id="medSpec" placeholder="如：5mg/片"></div>
+<div class="form-group"><label>单次剂量</label><input type="text" id="medDose" placeholder="如：1片"></div>
+</div>
+<div class="form-row"><div class="form-group" style="flex:1 1 100%"><label>服用时间（可多选，按实际给药时点勾选，可在右侧补充自定义时点）</label><div id="medTimeBox" class="time-checks"><label><input type="checkbox" value="空腹">空腹</label><label><input type="checkbox" value="起床后(晨)">起床后(晨)</label><label><input type="checkbox" value="早餐前">早餐前</label><label><input type="checkbox" value="早餐时(随餐)">早餐时(随餐)</label><label><input type="checkbox" value="早餐后">早餐后</label><label><input type="checkbox" value="上午(加服)">上午(加服)</label><label><input type="checkbox" value="午餐前">午餐前</label><label><input type="checkbox" value="午餐时(随餐)">午餐时(随餐)</label><label><input type="checkbox" value="午餐后">午餐后</label><label><input type="checkbox" value="下午(加服)">下午(加服)</label><label><input type="checkbox" value="晚餐前">晚餐前</label><label><input type="checkbox" value="晚餐时(随餐)">晚餐时(随餐)</label><label><input type="checkbox" value="晚餐后">晚餐后</label><label><input type="checkbox" value="晚/睡前">晚/睡前</label><label><input type="checkbox" value="午夜(夜服)">午夜(夜服)</label><label><input type="checkbox" value="必要时(按需)">必要时(按需)</label><input type="text" id="medTimeCustom" class="med-time-custom" placeholder="其它/固定时点，如：下午3点、隔周一" style="border:1px solid #e2cabb;border-radius:8px;padding:4px 10px"></div></div></div>
+<div class="form-row">
+<div class="form-group"><label>禁忌症</label><input type="text" id="medContraindication" placeholder="如：对本品过敏"></div>
+<div class="form-group"><label>不良反应</label><input type="text" id="medAdverse" placeholder="如：头晕、水肿"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>用药途径</label><select id="medRoute"><option value="口服">口服</option><option value="外用">外用</option><option value="雾化吸入">雾化吸入</option><option value="皮下注射">皮下注射</option><option value="肌肉注射">肌肉注射</option><option value="静脉">静脉</option><option value="舌下含服">舌下含服</option></select></div>
+<div class="form-group"><label>用法频次</label><select id="medFreq"><option value="每日一次(qd)">每日一次(qd)</option><option value="每日两次(bid)">每日两次(bid)</option><option value="每日三次(tid)">每日三次(tid)</option><option value="每日四次(qid)">每日四次(qid)</option><option value="每晚一次(qn)">每晚一次(qn)</option><option value="隔日一次(qod)">隔日一次(qod)</option><option value="需要时(prn)">需要时(prn)</option></select></div>
+<div class="form-group"><label>起始日期</label><input type="date" id="medStart"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>是否自备药</label><select id="medSelf"><option value="机构供药">机构供药</option><option value="家属自备">家属自备</option></select></div>
+<div class="form-group"><label>有效期</label><input type="date" id="medExpiry"></div>
+<div class="form-group"><label>剩余药量</label><input type="number" id="medRemaining" placeholder="如：10"></div>
+</div>
+<div class="btn-group">
+<button class="btn btn-primary" id="saveMedBtn">💾 保存用药</button>
+<button class="btn" id="printMedCardBtn">🖨️ 打印用药清单</button>
+</div>
+</div>
+<div class="card">
+<h2>📋 用药清单</h2>
+<div style="margin-bottom:12px"><label style="margin-right:8px">按长者查看：</label><select id="medListFilter" style="padding:6px 10px;border:1px solid #e2cabb;border-radius:8px"><option value="">全部长者</option></select></div>
+<div id="medListContainer"></div>
+</div>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 数据存储 ==================== */
+var KEYS = {
+  ELDERS:'nursing_elders', ASSESS:'nursing_assessments', PLANS:'nursing_carePlans',
+  RISKS:'nursing_risks', SERVICES:'nursing_services', ULCERS:'nursing_pressureUlcers',
+  MEDS:'nursing_medications'
+};
+
+function load(key){
+  try{ return JSON.parse(localStorage.getItem(key)) || []; }catch(e){ return []; }
+}
+function save(key,data){ localStorage.setItem(key, JSON.stringify(data)); }
+
+var elders=[], assessments=[], carePlans=[], risks=[], services=[], ulcers=[], meds=[];
+
+function reloadAll(){
+  elders = load(KEYS.ELDERS);
+  assessments = load(KEYS.ASSESS);
+  carePlans = load(KEYS.PLANS);
+  risks = load(KEYS.RISKS);
+  services = load(KEYS.SERVICES);
+  ulcers = load(KEYS.ULCERS);
+  meds = load(KEYS.MEDS);
+}
+
+function uid(){ return Date.now()+'-'+Math.random().toString(36).slice(2,9); }
+function findElder(id){ return elders.find(function(e){return e.id===id;}); }
+function today(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmt(d){ if(!d) return '—'; return d; }
+
+/* 防误触删除确认：自定义弹窗，强制停留≥3秒后按钮才可点击；回车/连点/关闭均不会误删 */
+function safeDelConfirm(title, detail, okText, onYes){
+  var old = document.getElementById('dcMask'); if(old) old.remove();
+  okText = okText || '确认删除';
+  var mask = document.createElement('div');
+  mask.id = 'dcMask';
+  mask.innerHTML =
+    '<div class="dc-box">'
+    +'<div class="dc-head">⚠️ '+(title||'确认删除')+'</div>'
+    +'<div class="dc-body">'+(detail||'删除后不可恢复。')+'</div>'
+    +'<div class="dc-tip">为防止误触，请等待 <b class="dc-cd">3</b> 秒后再点击「'+okText+'」。中途取消请点「取消」或按 Esc。</div>'
+    +'<div class="dc-btns">'
+    +'<button class="dc-cancel">取消</button>'
+    +'<button class="dc-ok" disabled>'+okText+'（3）</button>'
+    +'</div>'
+    +'</div>';
+  document.body.appendChild(mask);
+  var okBtn = mask.querySelector('.dc-ok');
+  var cd = 3;
+  var timer = setInterval(function(){
+    cd--;
+    var cdEl = mask.querySelector('.dc-cd'); if(cdEl) cdEl.textContent = cd;
+    okBtn.textContent = okText+'（'+cd+'）';
+    if(cd<=0){
+      clearInterval(timer);
+      okBtn.disabled = false;
+      okBtn.textContent = okText;
+    }
+  },1000);
+  function close(){ clearInterval(timer); mask.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e){ if(e.key==='Escape') close(); }
+  mask.querySelector('.dc-cancel').addEventListener('click', close);
+  mask.addEventListener('click', function(e){ if(e.target===mask) close(); });
+  document.addEventListener('keydown', onKey);
+  okBtn.addEventListener('click', function(){ if(okBtn.disabled) return; close(); if(typeof onYes==='function') onYes(); });
+}
+
+/* ==================== 下拉框刷新 ==================== */
+function refreshElderSelects(){
+  var ids = ['assessElderSelect','carePlanElderSelect','riskElderFilter','serviceElderSelect',
+             'serviceFilterElder','pressureElderSelect','medElderSelect'];
+  ids.forEach(function(sid){
+    var sel = document.getElementById(sid);
+    if(!sel) return;
+    var cur = sel.value;
+    var isAll = (sid==='riskElderFilter' || sid==='serviceFilterElder');
+    sel.innerHTML = isAll ? '<option value="">全部长者</option>' : '<option value="">请选择长者</option>';
+    elders.forEach(function(e){
+      var op = document.createElement('option');
+      op.value = e.id;
+      op.textContent = e.name + (e.room ? '（'+e.room+'）' : '');
+      sel.appendChild(op);
+    });
+    if(cur) sel.value = cur;
+  });
+}
+
+/* ==================== 导航 ==================== */
+document.getElementById('navTabs').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if(!btn) return;
+  var mid = btn.getAttribute('data-module');
+  document.querySelectorAll('.nav-tabs button').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('.module-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById(mid).classList.add('active');
+  refreshModule(mid);
+});
+
+function refreshModule(mid){
+  if(mid==='module1') renderElderList();
+  else if(mid==='module2'){ renderAssessList(); refreshElderSelects(); renderReminders(); }
+  else if(mid==='module3'){ refreshElderSelects(); }
+  else if(mid==='module4'){ renderRiskTable(); refreshElderSelects(); }
+  else if(mid==='module6'){ renderServiceList(); refreshElderSelects(); }
+  else if(mid==='module7'){ renderUlcerList(); refreshElderSelects(); }
+  else if(mid==='module8'){ renderMedList(); refreshElderSelects(); }
+}
+
+/* ==================== 模块1：长者档案 ==================== */
+var editingElderId = null;
+
+var HISTORY_PRESETS = ['高血压','糖尿病','冠心病','脑卒中','慢阻肺','骨关节病','帕金森','阿尔茨海默','恶性肿瘤','骨折史','贫血','白内障','前列腺增生','慢性肾病'];
+var ALLERGY_PRESETS = ['青霉素','头孢','磺胺','链霉素','海鲜','鸡蛋','牛奶','坚果','花粉','尘螨','金属','碘伏','止痛药','酒精'];
+
+function renderChips(containerId, presets, selected){
+  var sel = (selected||[]).slice();
+  var all = presets.slice();
+  sel.forEach(function(v){ if(all.indexOf(v)<0) all.push(v); });
+  var box = document.getElementById(containerId);
+  box.innerHTML = all.map(function(p){
+    return '<span class="chip'+(sel.indexOf(p)>-1?' chip-on':'')+'" data-val="'+p+'">'+p+'</span>';
+  }).join('');
+}
+function readChips(containerId){
+  var arr=[];
+  document.querySelectorAll('#'+containerId+' .chip-on').forEach(function(el){ arr.push(el.getAttribute('data-val')); });
+  return arr;
+}
+['elderHistoryChips','elderAllergyChips'].forEach(function(cid){
+  document.getElementById(cid).addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if(c) c.classList.toggle('chip-on');
+  });
+});
+
+function calcBMI(){
+  var h = parseFloat(document.getElementById('elderHeight').value);
+  var w = parseFloat(document.getElementById('elderWeight').value);
+  var vEl=document.getElementById('bmiValue'), tEl=document.getElementById('bmiTip');
+  if(h>0 && w>0){
+    var bmi = w/Math.pow(h/100,2);
+    vEl.textContent = bmi.toFixed(1);
+    var tip='';
+    if(bmi<18.5) tip='偏瘦'; else if(bmi<24) tip='正常'; else if(bmi<28) tip='超重'; else tip='肥胖';
+    tEl.textContent = '（'+tip+'）';
+  }else{ vEl.textContent='—'; tEl.textContent=''; }
+}
+document.getElementById('elderHeight').addEventListener('input', calcBMI);
+document.getElementById('elderWeight').addEventListener('input', calcBMI);
+
+function renderElderList(filter){
+  var box = document.getElementById('elderListContainer');
+  var list = elders;
+  if(filter){
+    var kw = filter.toLowerCase();
+    list = elders.filter(function(e){
+      return (e.name&&e.name.toLowerCase().indexOf(kw)>-1) || (e.room&&e.room.toLowerCase().indexOf(kw)>-1);
+    });
+  }
+  if(!list.length){ box.innerHTML='<div class="empty-state">暂无档案，请在上方新增</div>'; return; }
+  var html='<table class="data-table"><thead><tr><th>姓名</th><th>性别</th><th>年龄</th><th>房间</th><th>护理等级</th><th>主要病史</th><th>过敏</th><th>操作</th></tr></thead><tbody>';
+  list.forEach(function(e){
+    var his = (e.historyTags&&e.historyTags.length?e.historyTags.join('、'):(e.historyText||''));
+    his = his ? his.substring(0,16)+(his.length>16?'…':'') : '—';
+    var alg = (e.allergyTags&&e.allergyTags.length?e.allergyTags.join('、'):(e.allergyText||'')) || '—';
+    html += '<tr><td><strong>'+(e.name||'—')+'</strong></td><td>'+(e.gender||'—')+'</td><td>'+(e.age||'—')+'</td><td>'+(e.room||'—')+'</td><td><span class="tag">'+(e.careLevel||'—')+'</span></td><td>'+his+'</td><td>'+alg+'</td><td><button class="btn btn-sm" data-act="edit" data-id="'+e.id+'">编辑</button> <button class="btn btn-sm btn-danger" data-act="del" data-id="'+e.id+'">删除</button></td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML = html;
+}
+
+document.getElementById('elderListContainer').addEventListener('click', function(ev){
+  var btn = ev.target.closest('button[data-act]'); if(!btn) return;
+  var id = btn.getAttribute('data-id');
+  if(btn.getAttribute('data-act')==='edit') editElder(id); else delElder(id);
+});
+
+function editElder(id){
+  var e = findElder(id); if(!e) return;
+  function setv(k,v){ var el=document.getElementById(k); if(el) el.value=(v==null?'':v); }
+  setv('elderName',e.name); setv('elderGender',e.gender||'女'); setv('elderAge',e.age); setv('elderBirthday',e.birthday);
+  setv('elderNation',e.nation); setv('elderNative',e.native); setv('elderMarital',e.marital||'未婚'); setv('elderEducation',e.education||'文盲/半文盲'); setv('elderIdNo',e.idNo);
+  setv('elderPhone',e.phone); setv('elderContact',e.contact); setv('elderRelation',e.relation); setv('elderContactPhone',e.contactPhone);
+  setv('elderCheckin',e.checkin); setv('elderCareLevel',e.careLevel||'自理'); setv('elderRoom',e.room); setv('elderPayType',e.payType||'自费'); setv('elderNurse',e.nurse);
+  setv('elderHeight',e.height); setv('elderWeight',e.weight); calcBMI();
+  setv('elderVision',e.vision||'正常'); setv('elderHearing',e.hearing||'正常'); setv('elderTeeth',e.teeth||'健全'); (function(){var o=e.excretion||'正常';var u,b;if(e.excretionBowel!=null){u=o||'正常';b=e.excretionBowel||'正常';}else{var m={'正常':['正常','正常'],'偶有失禁':['偶有小便失禁','正常'],'尿失禁':['频繁尿失禁','正常'],'留置导尿':['留置导尿','正常'],'便秘':['正常','便秘'],'造瘘':['正常','肠造瘘(人工肛门)']};if(m[o]){u=m[o][0];b=m[o][1];}else{u=o;b='正常';}}setv('elderExcretion',u);setv('elderExcretionBowel',b);})();
+  renderChips('elderHistoryChips', HISTORY_PRESETS, e.historyTags); setv('elderHistory',e.historyText);
+  setv('elderChronic',e.chronic); setv('elderSurgery',e.surgery); setv('elderCurrentMed',e.currentMed);
+  renderChips('elderAllergyChips', ALLERGY_PRESETS, e.allergyTags); setv('elderAllergy',e.allergyText);
+  setv('elderDietType',e.dietType||'普食'); setv('elderSwallow',e.swallow||'正常'); setv('elderSpecialDiet',e.specialDiet);
+  setv('elderLanguage',e.language||'普通话'); setv('elderCognition',e.cognition||'清晰'); setv('elderMood',e.mood); setv('elderReligion',e.religion);
+  setv('elderHabit',e.habit); setv('elderHobby',e.hobby); setv('elderSmokeDrink',e.smokeDrink||'无');
+  editingElderId = id;
+  document.getElementById('elderFormState').textContent = '正在编辑：'+e.name;
+  document.getElementById('elderName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function delElder(id){
+  var e = findElder(id); if(!e) return;
+  safeDelConfirm('删除长者档案',
+    '即将删除长者「'+(e.name||'未命名')+'」（'+(e.room||'无房号')+'）的档案。相关评估/方案不会自动删除。删除后不可恢复，请谨慎操作。',
+    '删除长者',
+    function(){
+      elders = elders.filter(function(x){ return x.id!==id; });
+      save(KEYS.ELDERS, elders);
+      reloadAll();
+      renderElderList(document.getElementById('searchElderInput').value);
+      refreshElderSelects();
+    });
+}
+
+document.getElementById('saveElderBtn').addEventListener('click', function(){
+  var name = document.getElementById('elderName').value.trim();
+  if(!name){ alert('请填写姓名'); return; }
+  function gv(k){ var el=document.getElementById(k); return el?el.value.trim():''; }
+  var obj = {
+    id: editingElderId || uid(), name: name,
+    gender: gv('elderGender'), age: gv('elderAge'), birthday: gv('elderBirthday'),
+    nation: gv('elderNation'), native: gv('elderNative'), marital: gv('elderMarital'), education: gv('elderEducation'), idNo: gv('elderIdNo'),
+    phone: gv('elderPhone'), contact: gv('elderContact'), relation: gv('elderRelation'), contactPhone: gv('elderContactPhone'),
+    checkin: gv('elderCheckin'), careLevel: gv('elderCareLevel'), room: gv('elderRoom'), payType: gv('elderPayType'), nurse: gv('elderNurse'),
+    height: gv('elderHeight'), weight: gv('elderWeight'),
+    vision: gv('elderVision'), hearing: gv('elderHearing'), teeth: gv('elderTeeth'), excretion: gv('elderExcretion'), excretionBowel: gv('elderExcretionBowel'),
+    historyTags: readChips('elderHistoryChips'), historyText: gv('elderHistory'),
+    chronic: gv('elderChronic'), surgery: gv('elderSurgery'), currentMed: gv('elderCurrentMed'),
+    allergyTags: readChips('elderAllergyChips'), allergyText: gv('elderAllergy'),
+    dietType: gv('elderDietType'), swallow: gv('elderSwallow'), specialDiet: gv('elderSpecialDiet'),
+    language: gv('elderLanguage'), cognition: gv('elderCognition'), mood: gv('elderMood'), religion: gv('elderReligion'),
+    habit: gv('elderHabit'), hobby: gv('elderHobby'), smokeDrink: gv('elderSmokeDrink'),
+    createdAt: editingElderId ? (findElder(editingElderId)||{}).createdAt || new Date().toISOString() : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  if(editingElderId){
+    var idx = elders.findIndex(function(e){ return e.id===editingElderId; });
+    if(idx>-1) elders[idx] = obj;
+  }else{ elders.push(obj); }
+  save(KEYS.ELDERS, elders);
+  reloadAll();
+  renderElderList();
+  refreshElderSelects();
+  var wasEditing = editingElderId;
+  clearElderForm();
+  alert(wasEditing ? '档案已更新' : '档案已保存');
+});
+
+function clearElderForm(){
+  ['elderName','elderAge','elderBirthday','elderNation','elderNative','elderIdNo','elderPhone','elderContact','elderRelation','elderContactPhone','elderCheckin','elderRoom','elderNurse','elderHeight','elderWeight','elderHistory','elderChronic','elderSurgery','elderCurrentMed','elderAllergy','elderSpecialDiet','elderMood','elderReligion','elderHabit','elderHobby'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value='';
+  });
+  [['elderGender','女'],['elderMarital','未婚'],['elderEducation','文盲/半文盲'],['elderCareLevel','自理'],['elderPayType','自费'],['elderVision','正常'],['elderHearing','正常'],['elderTeeth','健全'],['elderExcretion','正常'],['elderExcretionBowel','正常'],['elderDietType','普食'],['elderSwallow','正常'],['elderLanguage','普通话'],['elderCognition','清晰'],['elderSmokeDrink','无']].forEach(function(p){
+    var el=document.getElementById(p[0]); if(el) el.value=p[1];
+  });
+  renderChips('elderHistoryChips', HISTORY_PRESETS, []);
+  renderChips('elderAllergyChips', ALLERGY_PRESETS, []);
+  calcBMI();
+  editingElderId = null;
+  document.getElementById('elderFormState').textContent = '';
+}
+document.getElementById('clearElderFormBtn').addEventListener('click', clearElderForm);
+
+document.getElementById('searchElderBtn').addEventListener('click', function(){
+  renderElderList(document.getElementById('searchElderInput').value.trim());
+});
+document.getElementById('searchElderInput').addEventListener('keyup', function(e){
+  if(e.key==='Enter') renderElderList(this.value.trim());
+});
+
+/* ==================== 模块2：综合评估 ==================== */
+// 国标 GB/T 42195-2022 四大维度打分项（每项 4 档：完好3/轻度受损2/中度受损1/完全丧失0，共 30 项 = 满分 90）
+var ASSESS_MAX = 90;
+function mkItem(name, max, labels){ var o=[]; for(var i=0;i<=max;i++){ o.push({v:(max-i), label:(max-i)+'分：'+labels[i]}); } return {name:name, opts:o}; }
+var L4=['正常/独立完成','轻度受损(需指导/监护)','中度受损(少量协助)','重度受损(大量协助)','完全依赖'];
+var L3=['能独立完成','需扶手/口头提示','需大量身体协助','完全不能'];
+var LCON=['清醒','嗜睡/意识模糊','昏迷'];
+var LSEN=['正常','减退','丧失(依赖辅具仍差)'];
+var LMOOD=['无','有'];
+var ASSESS_DIMS=[
+ {name:'一、自理能力（8项，每项0-4分）', items:[mkItem('进食',4,L4),mkItem('修饰',4,L4),mkItem('洗澡',4,L4),mkItem('穿/脱上衣',4,L4),mkItem('穿/脱裤子和鞋袜',4,L4),mkItem('小便控制',4,L4),mkItem('大便控制',4,L4),mkItem('如厕',4,L4)]},
+ {name:'二、基础运动能力（4项）', items:[mkItem('床上体位转移',4,L4),mkItem('床椅转移',4,L4),mkItem('平地行走',4,L4),mkItem('上下楼梯',3,L3)]},
+ {name:'三、精神状态（9项）', items:[mkItem('时间定向',4,L4),mkItem('空间定向',4,L4),mkItem('人物定向',4,L4),mkItem('记忆',4,L4),mkItem('理解能力',4,L4),mkItem('表达能力',4,L4),mkItem('攻击行为',1,LMOOD),mkItem('抑郁症状',1,LMOOD),mkItem('意识水平',2,LCON)]},
+ {name:'四、感知觉与社会参与（5项）', items:[mkItem('视力',2,LSEN),mkItem('听力',2,LSEN),mkItem('执行日常事务',4,L4),mkItem('使用交通工具外出',3,L3),mkItem('社会交往能力',4,L4)]}
+];
+var GRADE_NAMES=['0级 能力完好','1级 轻度失能','2级 中度失能','3级 重度失能','4级 完全失能'];
+function levelOfScore(total){ if(total>=90)return 0; if(total>=66)return 1; if(total>=46)return 2; if(total>=30)return 3; return 4; }
+function renderScoreBox(){
+  var box=document.getElementById('assessScoreBox'); if(!box)return; var out='';
+  ASSESS_DIMS.forEach(function(dim){ out+='<div class="subhead" style="margin-top:14px">'+dim.name+'</div><div class="form-row" style="gap:12px 18px">';
+    dim.items.forEach(function(it){ out+='<div class="form-group" style="flex:1 1 160px;min-width:150px"><label>'+it.name+'</label><select class="g-score" data-item="'+it.name+'">';
+      it.opts.forEach(function(o,idx){ out+='<option value="'+o.v+'"'+(idx===0?' selected':'')+'>'+o.label+'</option>'; }); out+='</select></div>'; });
+    out+='</div>'; });
+  box.innerHTML=out; box.addEventListener('change',calcTotal);
+  ['adjDementia','adjRisk2'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('change',calcTotal);}); calcTotal();
+}
+function calcTotal(){
+  var sel=document.querySelectorAll('#assessScoreBox .g-score'); var total=0,coma=false;
+  sel.forEach(function(s){ var v=parseInt(s.value,10)||0; total+=v; if(s.getAttribute('data-item')==='意识水平'&&v===0)coma=true; });
+  var level=levelOfScore(total); var note='';
+  if(coma){ level=4; note='（意识昏迷，国标直接判定完全失能）'; }
+  else{ var d=document.getElementById('adjDementia'),r=document.getElementById('adjRisk2'),bump=false;
+    if(d&&d.checked){level=Math.min(4,level+1);bump=true;} if(r&&r.checked){level=Math.min(4,level+1);bump=true;} if(bump)note='（含国标等级上调）'; }
+  var grade=GRADE_NAMES[level];
+  document.getElementById('assessTotal').textContent=total; document.getElementById('assessGrade').textContent=grade+note;
+  return {total:total,level:level,grade:grade,coma:coma};
+}
+document.getElementById('applyGradeBtn').addEventListener('click', function(){
+  var r = calcTotal();
+  document.getElementById('assessDisability').value = r.grade;
+});
+document.getElementById('resetScoreBtn').addEventListener('click', function(){
+  document.querySelectorAll('#assessScoreBox .g-score').forEach(function(s){ s.value='3'; });
+  calcTotal();
+});
+
+document.getElementById('saveAssessBtn').addEventListener('click', function(){
+  var eid = document.getElementById('assessElderSelect').value;
+  if(!eid){ alert('请选择长者'); return; }
+  var r = calcTotal();
+  var obj = {
+    id: uid(),
+    elderId: eid,
+    disability: document.getElementById('assessDisability').value,
+    grade: r.grade,
+    totalScore: r.total,
+    physical: document.getElementById('assessPhysical').value,
+    swallow: document.getElementById('assessSwallow').value,
+    fall: document.getElementById('assessFall').value,
+    cognitive: document.getElementById('assessCognitive').value,
+    environment: document.getElementById('assessEnvironment').value,
+    assessType: document.getElementById('assessType').value,
+    assessor: document.getElementById('assessStaff').value.trim(),
+    date: document.getElementById('assessDate').value || today(),
+    morse: calcMorse(), mna: calcMna(), gds: calcGds()
+  };
+  assessments.push(obj);
+  save(KEYS.ASSESS, assessments);
+  reloadAll();
+  renderAssessList();
+  alert('评估已保存');
+});
+
+function assessTypeClass(t){ return (t==='首次评估') ? 'tag tag-first' : 'tag tag-re'; }
+function isRisk(a){ return /中度|重度|完全失能/.test(a.grade||a.disability||''); }
+function renderAssessList(){
+  var box = document.getElementById('assessListContainer');
+  if(!box) return;
+  if(!document.getElementById('assessToolBar')){
+    var tb = document.createElement('div');
+    tb.id = 'assessToolBar';
+    tb.className = 'assess-toolbar';
+    tb.innerHTML =
+      '<input type="text" id="assessSearch" class="assess-search" placeholder="搜索长者姓名 / 房间号">'
+      +'<select id="assessTypeFilter" class="assess-filter"><option value="">全部类型</option><option value="首次评估">仅看首评</option><option value="__re">仅看复评</option></select>'
+      +'<select id="assessGradeFilter" class="assess-filter"><option value="">全部等级</option><option value="__risk">仅中高风险</option><option value="能力完好">能力完好</option><option value="轻度">轻度</option><option value="中度">中度</option><option value="重度">重度</option><option value="完全失能">完全失能</option></select>'
+      +'<button class="btn btn-sm btn-primary" id="assessToggleAll">展开 / 收起全部</button>';
+    box.parentNode.insertBefore(tb, box);
+    ['assessSearch','assessTypeFilter','assessGradeFilter'].forEach(function(id){
+      document.getElementById(id).addEventListener('input', renderAssessList);
+    });
+    document.getElementById('assessToggleAll').addEventListener('click', function(){
+      var groups = box.querySelectorAll('.assess-group');
+      var anyOpen = false;
+      groups.forEach(function(g){ if(!g.classList.contains('collapsed')) anyOpen = true; });
+      groups.forEach(function(g){ g.classList.toggle('collapsed', anyOpen); });
+    });
+  }
+  var total = assessments.length;
+  var elderSet = {}; assessments.forEach(function(a){ elderSet[a.elderId] = 1; });
+  var elderCnt = Object.keys(elderSet).length;
+  var firstCnt = assessments.filter(function(a){ return a.assessType==='首次评估'; }).length;
+  var reCnt = total - firstCnt;
+  var riskCnt = assessments.filter(isRisk).length;
+
+  var kw = (document.getElementById('assessSearch').value||'').trim();
+  var tf = document.getElementById('assessTypeFilter').value;
+  var gf = document.getElementById('assessGradeFilter').value;
+
+  var list = assessments.filter(function(a){
+    if(kw){ var e = findElder(a.elderId); var nm = (e?e.name:'') + ' ' + (e&&e.room?e.room:''); if(nm.indexOf(kw)===-1) return false; }
+    if(tf==='首次评估' && a.assessType!=='首次评估') return false;
+    if(tf==='__re' && a.assessType==='首次评估') return false;
+    var g = a.grade||a.disability||'';
+    if(gf==='__risk'){ if(!isRisk(a)) return false; }
+    else if(gf){ if(g.indexOf(gf)===-1) return false; }
+    return true;
+  });
+
+  var htmlStr = '<div class="assess-stats">共 <b>'+total+'</b> 条记录 · 涉及长者 <b>'+elderCnt+'</b> 人 · 首评 <b>'+firstCnt+'</b> · 复评 <b>'+reCnt+'</b> · 中高风险 <b>'+riskCnt+'</b></div>';
+  if(!total){ box.innerHTML = htmlStr + '<div class="empty-state">暂无评估记录</div>'; return; }
+  if(!list.length){ box.innerHTML = htmlStr + '<div class="empty-state">没有符合筛选条件的评估记录</div>'; return; }
+
+  var groups = {};
+  list.forEach(function(a){ (groups[a.elderId] = groups[a.elderId] || []).push(a); });
+  var keys = Object.keys(groups).sort(function(x,y){
+    var ex=findElder(x), ey=findElder(y);
+    return ((ex?ex.name:'')+'').localeCompare((ey?ey.name:'')+'','zh');
+  });
+
+  keys.forEach(function(k, gi){
+    var e = findElder(k);
+    var recs = groups[k].slice().sort(function(a,b){
+      var da=a.date||'', db=b.date||'';
+      return da<db?-1:(da>db?1:0);
+    });
+    var latest = recs[recs.length-1];
+    var lg = latest.grade||latest.disability||'—';
+    var collapsed = gi>=3 ? ' collapsed' : '';
+    htmlStr += '<div class="assess-group'+collapsed+'">'
+      +'<div class="assess-group-head" data-toggle>'
+      +'<span class="assess-caret">▾</span>'
+      +'<span class="assess-ename">'+(e?e.name:'已删除长者')+'</span>'
+      +'<span class="assess-eroom">'+(e&&e.room?e.room+'房':'')+'</span>'
+      +'<span class="tag'+(isRisk(latest)?' tag-danger':'')+'">最新等级：'+lg+'</span>'
+      +'<span class="assess-ecnt">'+recs.length+' 条记录</span>'
+      +'</div>'
+      +'<div class="assess-group-body">'
+      +'<table class="data-table"><thead><tr><th>日期</th><th>类型</th><th>能力等级</th><th>总分</th><th>吞咽</th><th>跌倒</th><th>认知</th><th>评估员</th><th>CGA(跌/营/郁)</th><th>操作</th></tr></thead><tbody>';
+    recs.forEach(function(a){
+      var cga = (a.morse&&a.mna&&a.gds) ? (a.morse.score+'/'+a.mna.score+'/'+a.gds.score) : '—';
+      htmlStr += '<tr><td>'+a.date+'</td>'
+        +'<td><span class="'+assessTypeClass(a.assessType)+'">'+(a.assessType||'—')+'</span></td>'
+        +'<td>'+(a.grade||a.disability)+'</td>'
+        +'<td>'+(a.totalScore!=null?a.totalScore:'-')+'</td>'
+        +'<td>'+a.swallow+'</td><td>'+a.fall+'</td><td>'+a.cognitive+'</td>'
+        +'<td>'+(a.assessor||'—')+'</td><td>'+cga+'</td>'
+        +'<td><button class="btn btn-sm btn-primary" data-act="loadassess" data-id="'+a.id+'">复评载入</button> <button class="btn btn-sm btn-danger" data-act="delassess" data-id="'+a.id+'">删除</button></td></tr>';
+    });
+    htmlStr += '</tbody></table></div></div>';
+  });
+
+  box.innerHTML = htmlStr;
+  box.querySelectorAll('.assess-group-head[data-toggle]').forEach(function(h){
+    h.addEventListener('click', function(e){
+      if(e.target && e.target.tagName==='BUTTON') return;
+      h.parentNode.classList.toggle('collapsed');
+    });
+  });
+  box.querySelectorAll('button[data-act="loadassess"]').forEach(function(b){
+    b.addEventListener('click', function(){ loadAssessToForm(b.getAttribute('data-id')); });
+  });
+  box.querySelectorAll('button[data-act="delassess"]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var _aid = b.getAttribute('data-id');
+      safeDelConfirm('删除评估记录','即将删除该条综合评估记录，删除后不可恢复，请谨慎操作。','删除评估',function(){
+        assessments = assessments.filter(function(x){ return x.id!==_aid; });
+        save(KEYS.ASSESS, assessments); reloadAll(); renderAssessList();
+      });
+    });
+  });
+}
+var MORSE_ITEMS=[
+ {q:'跌倒史（近3个月有无跌倒）',opts:[{v:0,label:'无(0)'},{v:25,label:'有(25)'}]},
+ {q:'超过一个医学诊断',opts:[{v:0,label:'无(0)'},{v:15,label:'有(15)'}]},
+ {q:'行走辅助',opts:[{v:0,label:'无需/卧床制动/他人扶行(0)'},{v:15,label:'拐杖·手杖·四角叉(15)'},{v:30,label:'依扶家具(30)'}]},
+ {q:'静脉输液 / 留置套管针',opts:[{v:0,label:'无(0)'},{v:20,label:'有(20)'}]},
+ {q:'步态',opts:[{v:0,label:'正常/卧床/轮椅(0)'},{v:10,label:'虚弱无力(10)'},{v:20,label:'功能受损(20)'}]},
+ {q:'认知能力',opts:[{v:0,label:'正确了解自身能力(0)'},{v:15,label:'高估能力/忘记受限(15)'}]}
+];
+var MNA_ITEMS=[
+ {q:'近3个月食欲下降',opts:[{v:2,label:'未减少(2)'},{v:1,label:'中度减少(1)'},{v:0,label:'严重减少(0)'}]},
+ {q:'近3个月体重下降',opts:[{v:3,label:'未下降(3)'},{v:2,label:'下降1-3kg(2)'},{v:0,label:'下降>3kg(0)'}]},
+ {q:'活动能力',opts:[{v:2,label:'可外出活动(2)'},{v:1,label:'可居家但不出门(1)'},{v:0,label:'长期卧床/坐椅(0)'}]},
+ {q:'近3个月急性疾病或应激',opts:[{v:2,label:'无(2)'},{v:0,label:'有(0)'}]},
+ {q:'神经精神问题',opts:[{v:2,label:'无(2)'},{v:1,label:'轻度痴呆/抑郁(1)'},{v:0,label:'严重痴呆/抑郁(0)'}]},
+ {q:'BMI 或小腿围',opts:[{v:3,label:'BMI≥23 或 小腿围≥31cm(3)'},{v:2,label:'BMI20-23(2)'},{v:1,label:'BMI19-20(1)'},{v:0,label:'BMI<19(0)'}]}
+];
+var GDS_ITEMS=[
+ {q:'1 你对现在的生活总体满意吗？(反)',opts:[{v:0,label:'是(0)'},{v:1,label:'否(1)'}]},
+ {q:'2 你是否已放弃许多日常活动和爱好？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'3 你是否觉得生活空虚？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'4 你是否常常感到烦闷？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'5 你是否现在心情很好？(反)',opts:[{v:0,label:'是(0)'},{v:1,label:'否(1)'}]},
+ {q:'6 你是否害怕会发生可怕的事情？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'7 你是否感到大部分时间过得很愉快？(反)',opts:[{v:0,label:'是(0)'},{v:1,label:'否(1)'}]},
+ {q:'8 你是否感到常常无助？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'9 你是否宁愿待在家里不愿外出？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'10 你是否觉得记忆力比以前差？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'11 你是否觉得现在活着很惬意？(反)',opts:[{v:0,label:'是(0)'},{v:1,label:'否(1)'}]},
+ {q:'12 你是否觉得自己没有价值？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'13 你是否感到精力充沛？(反)',opts:[{v:0,label:'是(0)'},{v:1,label:'否(1)'}]},
+ {q:'14 你是否觉得目前的处境很糟？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]},
+ {q:'15 你是否认为宁愿死掉更好？',opts:[{v:0,label:'否(0)'},{v:1,label:'是(1)'}]}
+];
+function renderScale(boxId,items){ var box=document.getElementById(boxId); if(!box)return; var out='';
+  items.forEach(function(it){ out+='<div class="form-row" style="gap:10px 16px;margin-bottom:6px"><div class="form-group" style="flex:1 1 100%;min-width:220px"><label>'+it.q+'</label><select class="cga-select">';
+    it.opts.forEach(function(o,oi){ out+='<option value="'+o.v+'"'+(oi===0?' selected':'')+'>'+o.label+'</option>'; }); out+='</select></div></div>'; });
+  box.innerHTML=out; box.addEventListener('change',calcAllCga); }
+function sumBox(id){ var t=0; document.querySelectorAll('#'+id+' .cga-select').forEach(function(s){ t+=parseInt(s.value,10)||0; }); return t; }
+function calcMorse(){ var t=sumBox('morseBox'); var lv=t>=45?'高风险':(t>=25?'中风险':'低风险'); var a=document.getElementById('morseTotal'),b=document.getElementById('morseLevel'); if(a)a.textContent=t; if(b)b.textContent=lv; return {score:t,level:lv}; }
+function calcMna(){ var t=sumBox('mnaBox'); var lv=t>=12?'营养状况正常':(t>=8?'存在营养不良风险':'营养不良'); var a=document.getElementById('mnaTotal'),b=document.getElementById('mnaLevel'); if(a)a.textContent=t; if(b)b.textContent=lv; return {score:t,level:lv}; }
+function calcGds(){ var t=sumBox('gdsBox'); var lv=t>=12?'重度抑郁可能':(t>=9?'中度抑郁可能':'正常'); var a=document.getElementById('gdsTotal'),b=document.getElementById('gdsLevel'); if(a)a.textContent=t; if(b)b.textContent=lv; return {score:t,level:lv}; }
+function calcAllCga(){ calcMorse(); calcMna(); calcGds(); }
+function renderCgaScales(){ renderScale('morseBox',MORSE_ITEMS); renderScale('mnaBox',MNA_ITEMS); renderScale('gdsBox',GDS_ITEMS); calcAllCga(); }
+
+/* ==================== 模块3：照护方案 ==================== */
+document.getElementById('generateCarePlanBtn').addEventListener('click', function(){
+  var eid = document.getElementById('carePlanElderSelect').value;
+  if(!eid){ alert('请选择长者'); return; }
+  generatePlan(eid);
+});
+/* ==================== 照护方案：保存与历史存档 ==================== */
+function nowStamp(){
+  var d = new Date();
+  function p(n){ return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+function extractLevel(txt){
+  var m = txt.match(/([0-4])\s*级\s*(能力完好|轻度失能|中度失能|重度失能|完全失能)/);
+  if(m) return '能力'+m[1]+'级 '+m[2];
+  var m2 = txt.match(/(特级护理|一级护理|二级护理|三级护理)/);
+  if(m2) return m2[1];
+  return '—';
+}
+
+document.getElementById('savePlanBtn').addEventListener('click', function(){
+  var out = document.getElementById('carePlanOutput');
+  var txt = out ? (out.innerText || '') : '';
+  if(txt.replace(/\s/g,'').length < 40){
+    alert('请先生成照护方案（点击「自动生成照护方案」），再点「保存方案」。');
+    return;
+  }
+  var eid = document.getElementById('carePlanElderSelect').value;
+  var e = eid ? findElder(eid) : null;
+  var rec = {
+    id: uid(),
+    elderId: eid || '',
+    name: e ? (e.name || '未填姓名') : '未关联档案',
+    room: e ? (e.room || '—') : '—',
+    level: extractLevel(txt),
+    html: out.innerHTML,
+    savedAt: nowStamp()
+  };
+  carePlans.push(rec);
+  try { save(KEYS.PLANS, carePlans); }
+  catch(err){
+    carePlans.pop();
+    alert('保存失败：浏览器本地存储空间不足，请先导出备份并清理旧方案记录。');
+    return;
+  }
+  renderPlanList();
+  alert('照护方案已保存（当前共 '+carePlans.length+' 份存档），可在下方「已保存照护方案」中查看。');
+});
+
+function renderPlanList(){
+  var box = document.getElementById('planListContainer');
+  if(!box) return;
+  if(!carePlans.length){
+    box.innerHTML = '<div class="empty-state">暂无已保存的照护方案：生成方案后点「保存方案」即可存档</div>';
+    return;
+  }
+  var html = '<table class="data-table"><thead><tr><th>长者</th><th>房间</th><th>能力等级/照护级别</th><th>保存时间</th><th>操作</th></tr></thead><tbody>';
+  carePlans.slice().reverse().forEach(function(p){
+    html += '<tr><td><strong>'+(p.name || '—')+'</strong></td><td>'+(p.room || '—')+'</td>'
+      + '<td><span class="tag">'+(p.level || '—')+'</span></td><td>'+(p.savedAt || '—')+'</td>'
+      + '<td><button class="btn btn-sm" data-act="viewplan" data-id="'+p.id+'">查看</button> '
+      + '<button class="btn btn-sm btn-danger" data-act="delplan" data-id="'+p.id+'">删除</button></td></tr>';
+  });
+  html += '</tbody></table>';
+  box.innerHTML = html;
+  box.querySelectorAll('[data-act="viewplan"]').forEach(function(b){
+    b.addEventListener('click', function(){ viewPlan(this.getAttribute('data-id')); });
+  });
+  box.querySelectorAll('[data-act="delplan"]').forEach(function(b){
+    b.addEventListener('click', function(){ delPlan(this.getAttribute('data-id')); });
+  });
+}
+
+function viewPlan(id){
+  var rec = carePlans.filter(function(p){ return p.id === id; })[0];
+  if(!rec){ alert('该方案存档已不存在'); return; }
+  var out = document.getElementById('carePlanOutput');
+  var bar = '<div style="margin-bottom:14px;padding:8px 12px;background:#f7e7da;border-left:4px solid #2f6f9f;'
+    + 'border-radius:4px;color:#a8301f;font-size:14px;">📄 正在查看已保存方案：'+(rec.name || '—')+'（'+(rec.room || '—')
+    +'，保存于 '+(rec.savedAt || '—')+'）· 如需更新，可在上方重新选择长者后点「自动生成照护方案」，再点「保存方案」另存新版。</div>';
+  out.innerHTML = bar + rec.html;
+  var tab = document.querySelector('#navTabs button[data-module="module3"]');
+  if(tab && !tab.classList.contains('active')) tab.click();
+  out.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function delPlan(id){
+  var rec = carePlans.filter(function(p){ return p.id === id; })[0];
+  var detail = rec ? ('即将删除「'+(rec.name || '未命名')+'」保存于 '+(rec.savedAt || '—')+' 的照护方案存档，删除后不可恢复，请谨慎操作。') : '即将删除该照护方案存档，删除后不可恢复，请谨慎操作。';
+  safeDelConfirm('删除照护方案', detail, '删除方案', function(){
+    carePlans = carePlans.filter(function(p){ return p.id !== id; });
+    save(KEYS.PLANS, carePlans);
+    renderPlanList();
+  });
+}
+
+function generatePlan(eid){
+  var e = findElder(eid);
+  if(!e){ alert('长者不存在'); return; }
+  var assess = assessments.filter(function(a){ return a.elderId===eid; }).pop();
+  var medList = meds.filter(function(m){ return m.elderId===eid; });
+  var ulcerList = ulcers.filter(function(u){ return u.elderId===eid; });
+  var riskList = risks.filter(function(r){ return r.elderId===eid; });
+
+  /* ---------- 派生：过敏/病史合并(兼容新标签+旧字段) ---------- */
+  var allergy = [(e.allergyTags||[]).join('、'), e.allergyText||'', e.allergy||''].filter(Boolean).join('；') || '无已知过敏';
+  var history = [(e.historyTags||[]).join('、'), e.historyText||'', e.chronic||''].filter(Boolean).join('；') || '无特殊';
+  var hasAssess = !!assess;
+
+  /* ---------- 能力等级归一化为 0~4 级 ---------- */
+  var totalScore = (hasAssess && assess.totalScore!=null) ? parseInt(assess.totalScore) : null;
+  var levelRaw = hasAssess ? (assess.grade || assess.disability || '') : '';
+  var lv = -1;
+  if(totalScore!=null){ lv = totalScore>=90?0:(totalScore>=66?1:(totalScore>=46?2:(totalScore>=30?3:4))); }
+  else { var s=String(levelRaw); if(s.indexOf('完全失能')>-1)lv=4; else if(s.indexOf('重度')>-1)lv=3; else if(s.indexOf('中度')>-1)lv=2; else if(s.indexOf('轻度')>-1)lv=1; else if(s.indexOf('完好')>-1)lv=0; }
+  var LN=['能力完好（0级）','轻度失能（1级）','中度失能（2级）','重度失能（3级）','完全失能（4级）'];
+  var NL=['三级护理（自理）','三级护理','二级护理','一级护理','特级护理'];
+  var PT=['每 3 小时巡视一次','每 2~3 小时巡视一次','每 2 小时巡视一次','每 1 小时巡视一次','专人看护 / 每班重点交接班'];
+  var AS=['独立完成，定期复评','口头提示 + 必要时部分协助','部分协助为主，关键项目扶助','大部分项目协助完成','完全替代护理（全护理）'];
+  if(lv<0){ lv=2; } /* 无评估按中度兜底并提示 */
+
+  var swallowRisk = hasAssess ? assess.swallow : (e.swallow||'正常');
+  var fallRisk = hasAssess ? assess.fall : '低';
+  var cogText = hasAssess ? assess.cognitive : (e.cognition||'正常');
+  var envRisk = hasAssess ? assess.environment : '低';
+  var phys = hasAssess ? assess.physical : (e.careLevel||'自理');
+
+  var morse = hasAssess && assess.morse ? assess.morse : null;
+  var mna = hasAssess && assess.mna ? assess.mna : null;
+  var gds = hasAssess && assess.gds ? assess.gds : null;
+
+  function li(t){ return '<li>'+t+'</li>'; }
+  function sec(title, body){ return '<div class="plan-section"><h3>'+title+'</h3>'+body+'</div>'; }
+  var S = [];
+
+  /* 顶部摘要 */
+  var lvColor=['#2a6b4e','#3a7bb0','#c98a1a','#b25b0a','#b22222'];
+  var head = '<div style="border:1px solid #e6cdbd;border-radius:16px;padding:22px;background:#fff">'+
+    '<div style="text-align:center;margin-bottom:16px"><h2 style="font-size:24px;color:#a8301f;margin:0">'+e.name+' 个性化照护方案</h2>'+
+    '<div class="hint">生成日期：'+today()+' ｜ 依据 GB/T 42195-2022、MZ/T 185-2021、WS/T 802-2022、WS/T 888-2026 综合生成</div></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:8px">'+
+      '<span style="background:'+lvColor[lv]+';color:#fff;padding:6px 16px;border-radius:40px;font-weight:600">能力等级：'+LN[lv]+(totalScore!=null?(' ｜ 总分 '+totalScore+' 分'):'' )+'</span>'+
+      '<span style="background:#f1e1d6;color:#a8301f;padding:6px 16px;border-radius:40px;font-weight:600">照护级别：'+NL[lv]+'</span>'+
+      '<span style="background:#f1e1d6;color:#a8301f;padding:6px 16px;border-radius:40px">'+PT[lv]+'</span>'+
+    '</div>'+
+    (hasAssess?'':'<p style="text-align:center;color:#b22222;font-weight:600">⚠ 该长者尚无综合评估记录，以下按中度失能默认生成，请尽快完成综合评估后重新生成。</p>')+
+  '</div>';
+
+  /* 一、基本信息与照护等级 */
+  var info = '<ul>'+
+    li('<strong>'+e.name+'</strong>，'+(e.gender||'—')+'，'+(e.age||'—')+'岁 ｜ 房间：'+(e.room||'—')+' ｜ 入住：'+(e.checkin||'—')+' ｜ 责任护理员：'+(e.nurse||'待定')+' ｜ 付费：'+(e.payType||'—'))+
+    li('紧急联系人：'+(e.contact||'—')+'（'+(e.relation||'—')+'）'+(e.contactPhone?('，电话 '+e.contactPhone):'')+((e.phone||e.phone)?(' ｜ 长者本人电话：'+(e.phone||'—')):''))+
+    li('能力判定：'+LN[lv]+(levelRaw?('（'+levelRaw+'）'):'')+ '，对应照护级别 <strong>'+NL[lv]+'</strong>，'+PT[lv]+'；生活照护总原则：'+AS[lv]+'。')+
+    li('主要健康背景：'+history+'。')+
+    '</ul>';
+  S.push(sec('一、基本信息与照护等级判定', info));
+
+  /* 二、生活照料计划（ADL逐项） */
+  function adl(mode){ return mode; }
+  var adlMode = AS[lv];
+  var adlHtml = '<ul>'+
+    li('<b>进食</b>：'+(lv>=3?'协助或喂食，控制速度、坐位进食，餐后保持坐位30分钟':'鼓励自主进食，必要时协助分割食物')+'。')+
+    li('<b>穿脱衣物 / 修饰（洗漱、梳头、剃须、修剪指甲）</b>：'+adlMode+'，每日晨间完成。')+
+    li('<b>洗澡</b>：'+(lv>=3?'床上擦浴每周2~3次，注意保暖与皮肤观察':'每周淋浴/盆浴1~2次，浴室防滑、有人陪护')+'。')+
+    li('<b>如厕 / 排泄</b>：'+(function(){var u=e.excretion||'正常',b=e.excretionBowel||'正常';if(u==='正常'&&b==='正常')return '定时提醒如厕，保持清洁干燥';var parts=[];if(u!=='正常')parts.push('小便：'+u);if(b!=='正常')parts.push('大便：'+b);var fullU=(u==='完全尿失禁'||u==='留置导尿'||u==='膀胱造瘘');var fullB=(b==='完全大便失禁'||b==='肠造瘘(人工肛门)');var txt='存在排泄问题（'+parts.join('；')+'），制定定时提醒如厕/换洗计划，便后温水清洁并涂皮肤保护剂防失禁性皮炎';if(fullU&&fullB)txt='大小便均完全失禁/依赖管路，需全程使用成人纸尿裤或接便器，定时翻身换洗，每次便后温水清洁、涂护臀霜或皮肤保护膜，重点预防失禁性皮炎与骶尾部压疮；留置尿管/造瘘口每日专科护理并观察引流、尿量及周围皮肤';else if(b==='便秘')txt+='，增加膳食纤维与水分、腹部按摩，必要时遵医嘱通便';else if(b==='腹泻'||b==='溢出性失禁(便秘嵌塞)')txt+='，观察大便性状与次数、记录出入量，便后加强会阴肛周皮肤护理';return txt;})()+'。')+
+    li('<b>床椅转移 / 室内走动</b>：'+(lv>=3?'轮椅/助行器辅助，转移双人或使用移位辅具':'鼓励自主活动，必要时陪护')+'。')+
+    li('作息：规律起居，保证午休，日间适当活动、减少昼夜颠倒。')+
+    '</ul>';
+  S.push(sec('二、生活照料计划（日常生活活动逐项）', adlHtml));
+
+  /* 三、营养与饮食方案 */
+  var diet=[];
+  diet.push(li('饮食类型：'+(e.dietType||'普食')+'；特殊饮食：'+(e.specialDiet||'无')+'；慢病饮食：'+(e.chronic||'按常规营养餐')+'。'));
+  diet.push(li('<span style="color:#b22222">过敏史：<strong>'+allergy+'</strong>，配餐与给药严禁接触。</span>'));
+  if(swallowRisk==='高'||String(swallowRisk).indexOf('困难')>-1||String(assess&&(assess.swallow||'')).indexOf('高')>-1){
+    diet.push(li('<span style="color:#b22222"><b>吞咽高风险</b>：食物须糊状/匀质（必要时使用增稠剂），严禁整粒坚果、粘性、带骨带刺食物；坐直90°进食、小口慢喂、吞咽后空咽一次，餐中不交谈；床旁备吸引器，误吸立即停食、侧头拍背、必要时拨打120。</span>'));
+  }else if(swallowRisk==='中'){
+    diet.push(li('<b>吞咽中风险</b>：软食为主，避免干硬、松散食物，注意进食体位与速度，少量多餐。'));
+  }else{
+    diet.push(li('吞咽功能可，注意均衡营养、充足饮水（每日1500~2000ml，无禁忌时）。'));
+  }
+  if(mna){
+    if(mna.score<=7) diet.push(li('<span style="color:#b22222"><b>营养风险（MNA-SF '+mna.score+'分，营养不良）</b>：请营养科会诊，高蛋白高热量膳食，必要时口服营养补充剂（ONS）/肠内营养；每周固定条件测体重1次，记录每餐进食量。</span>'));
+    else if(mna.score<=11) diet.push(li('<b>营养风险（MNA-SF '+mna.score+'分）</b>：加强营养支持、调整膳食结构、增加优质蛋白，每周监测体重，复评MNA-SF。'));
+    else diet.push(li('营养状况良好（MNA-SF '+mna.score+'分），维持均衡膳食，定期监测体重。'));
+  }else{
+    diet.push(li('建议完成 MNA-SF 营养筛查以量化营养风险。'));
+  }
+  if(e.teeth&&e.teeth!=='正常') diet.push(li('口腔/义齿情况：'+e.teeth+'，餐后口腔护理，义齿夜间取下清洁。'));
+  S.push(sec('三、营养与饮食方案', '<ul>'+diet.join('')+'</ul>'));
+
+  /* 四、专项风险护理计划 */
+  var sp=[];
+  /* 跌倒 */
+  if(morse){
+    if(morse.score>=45) sp.push(li('<span style="color:#b22222"><b>跌倒（Morse '+morse.score+'分·高危）</b>：床栏拉起、必要时警示标识；穿防滑合脚鞋；呼叫器置于手边；夜间留地灯、地面保持干燥无障碍；如厕/沐浴全程陪同；下床遵循"起床三步法"（卧30秒-坐30秒-站30秒）。</span>'));
+    else if(morse.score>=25) sp.push(li('<b>跌倒（Morse '+morse.score+'分·中危）</b>：走廊扶手、防滑垫、物品固定，活动有人陪护，加强巡视。'));
+    else sp.push(li('跌倒（Morse '+morse.score+'分·低危）：常规环境安全管理。'));
+  }else{
+    sp.push(li('跌倒风险（'+fallRisk+'）：'+(fallRisk==='高'?'床栏拉起、地面防滑、夜间巡视、如厕陪同、穿防滑鞋':'保持通道畅通、防滑、照明充足')+'。'));
+  }
+  /* 压疮 */
+  var u0 = ulcerList.length ? ulcerList[ulcerList.length-1] : null;
+  if(u0){
+    sp.push(li('<span style="color:#b22222"><b>已有压疮</b>：部位'+(u0.location||'—')+'，'+(u0.stage||'')+'，约'+(u0.length||'?')+'×'+(u0.width||'?')+'cm，Braden评分'+(u0.braden||'—')+'。执行：每班交接皮肤、按时翻身（骨突处悬空减压、使用减压床垫）、按医嘱换药（'+(u0.dressing||'按专项敷料')+'）、加强蛋白与热量摄入、保持皮肤清洁干燥，每日记录创面变化。</span>'));
+  }else if(lv>=3){
+    var brad=10; sp.push(li('<b>压疮高风险</b>：Braden评分偏低，每2小时轴线翻身并记录、使用减压床垫与体位垫、骨突处悬空、保持床单位平整干燥、每日皮肤检查、保证营养摄入。'));
+  }else{
+    sp.push(li('压疮防控：鼓励活动、保持皮肤清洁干燥、长期坐位者定时减压、定期检查骨突处皮肤。'));
+  }
+  /* 认知/走失 */
+  if(String(cogText).indexOf('认知')>-1||String(cogText).indexOf('障碍')>-1||String(cogText).indexOf('失智')>-1||String(cogText).indexOf('痴呆')>-1){
+    sp.push(li('<b>认知障碍 / 走失防控</b>：佩戴身份手环或定位设备、出入口门禁管理、加强巡视、防走失应急预案备案；家属配合提供近期照片；采用固定作息、定向力提示（时钟、日历、熟悉物品）、怀旧与感官刺激活动，避免争执、耐心引导。'));
+  }
+  /* 抑郁/心理 */
+  if(gds){
+    if(gds.score>=12) sp.push(li('<span style="color:#b22222"><b>抑郁（GDS-15 '+gds.score+'分·重度）</b>：加强心理慰藉与陪伴、鼓励家属探视，重点巡视防自伤自杀（收纳危险物品），尽快转介精神心理/老年科评估。</span>'));
+    else if(gds.score>=9) sp.push(li('<b>抑郁（GDS-15 '+gds.score+'分·中度）</b>：倾听陪伴、鼓励社交与兴趣活动，安排社工/心理支持，建议专业评估，动态复测GDS。'));
+    else sp.push(li('情绪状态（GDS-15 '+gds.score+'分）：关注情绪变化，鼓励社交与文娱活动。'));
+  }else{
+    sp.push(li('心理状态：关注'+(e.mood||'情绪')+'，鼓励参与集体活动与兴趣培养，必要时社工介入。'));
+  }
+  /* 感知觉 */
+  var sens=[]; if(e.vision&&e.vision!=='正常')sens.push('视力：'+e.vision); if(e.hearing&&e.hearing!=='正常')sens.push('听力：'+e.hearing);
+  if(sens.length) sp.push(li('感知觉：<b>'+sens.join('，')+'</b>——交流时面对长者、放慢语速、必要时使用助视/助听辅具与图片/书写辅助沟通，防因感知下降引发的跌倒与误判。'));
+  S.push(sec('四、专项风险护理计划（跌倒/压疮/噎食/认知/心理/感知觉）', '<ul>'+sp.join('')+'</ul>'));
+
+  /* 五、康复与功能维持 */
+  var rehab=[];
+  rehab.push(li('肢体功能：'+(lv>=3?'每日被动关节活动（ROM）训练2次，防挛缩、防深静脉血栓，良肢位摆放':'每日主动/抗阻活动、平衡与步行训练，循序渐进防跌倒')+'。'));
+  rehab.push(li('心肺与体能：根据耐受进行坐位/站位/步行训练，每次10~20分钟，每日1~2次，监测活动前后心率、呼吸与疲劳。'));
+  if(String(cogText).indexOf('认知')>-1||String(cogText).indexOf('障碍')>-1) rehab.push(li('认知康复：定向力训练、记忆游戏、音乐/园艺等怀旧与非药物疗法，每日固定时段。'));
+  rehab.push(li('语言/沟通：'+(e.language&&e.language!=='普通话'?('注意沟通语言（'+e.language+'），安排同乡或方言照护者'):'保持语言交流训练')+'。'));
+  S.push(sec('五、康复与功能维持', '<ul>'+rehab.join('')+'</ul>'));
+
+  /* 六、用药管理 */
+  var medHtml='<ul>';
+  if(medList.length){
+    medList.forEach(function(m){
+      medHtml+=li('<strong>'+(m.name||'')+'</strong>'+(m.brand?('（'+m.brand+(m.spec?('，'+m.spec):'')+'）'):'')+'：单次'+(m.dose||'—')+'，'+(m.route||'')+(m.freq||m.time||'')+'；注意事项：'+(m.contraindication||'无')+'；不良反应观察：'+(m.adverse||'常规观察')+'；有效期至'+(m.expiry||'—'));
+    });
+  }else if(e.currentMed){ medHtml+=li('目前用药（来自档案）：'+e.currentMed+'，请补录用药登记以细化给药与不良反应观察。'); }
+  else { medHtml+=li('暂无用药登记。'); }
+  medHtml+='</ul><p>执行要点：严格"三查七对"，按医嘱给药，不擅自停药/加量；观察疗效与不良反应并记录；精神类、降糖、降压、抗凝等高风险药重点关注；定期核对剩余药量与有效期。</p>';
+  S.push(sec('六、用药管理', medHtml));
+
+  /* 七、监测与记录 */
+  var mon=[];
+  mon.push(li('生命体征：每日测T/P/R/BP；'+(lv>=3?'高危者遵医嘱加测，发现异常立即报告':'每周至少测量1~2次')+'。'));
+  mon.push(li('体重/营养：'+(mna&&mna.score<=11?'每周固定条件测体重并记录进食量':'每2~4周监测体重')+'。'));
+  mon.push(li('皮肤：每班交接、翻身时检查骨突处；压疮/失禁者按专项记录。'));
+  mon.push(li('排泄/出入量：'+(lv>=3?'记录24小时出入量、大便性状':'观察排便排尿规律')+'。'));
+  mon.push(li('情绪与睡眠：日常观察记录，异常纳入风险台账并通知医生与家属。'));
+  S.push(sec('七、监测与记录', '<ul>'+mon.join('')+'</ul>'));
+
+  /* 八、照护目标与效果评价 */
+  var goal=[];
+  goal.push(li('<b>短期目标（2~4周）</b>：'+(lv>=3?'维持现有功能、无新发压疮/跌倒/误吸、营养摄入达标、情绪稳定':'保持生活自理能力、情绪愉快、各项指标平稳')+'。'));
+  goal.push(li('<b>长期目标</b>：最大限度维持/改善功能与生活质量，减少并发症，回归力所能及的社会参与。'));
+  goal.push(li('<b>评价指标</b>：压疮发生率、跌倒发生率、体重变化、MNA-SF/Morse/GDS复测分值、ADL/能力等级变化；出现重大变化即时复评。'));
+  goal.push(li('<b>复评节奏</b>：'+(lv===3?'每90天':(lv===2?'每180天':(lv===1?'每270天':'每365天')))+'定期复评；能力/状况重大变化即时评估。'));
+  S.push(sec('八、照护目标与效果评价', '<ul>'+goal.join('')+'</ul>'));
+
+  /* 九、应急预案 */
+  var emerg='<ul>'+
+    li('<b>噎食/误吸</b>：立即停食、清除口腔异物，海姆立克急救法，拍背促排，呼叫120并通知家属。')+
+    li('<b>跌倒</b>：勿随意搬动，先评估意识与伤情（疑骨折固定），通知医生与家属，记录并分析原因。')+
+    li('<b>走失</b>：立即启动寻人预案、调取监控、发动搜寻，超30分钟未找回报警。')+
+    li('<b>压疮恶化/破溃感染</b>：报告护士长与医生，规范换药、加强抗感染与营养。')+
+    li('<b>噎食/突发意识或呼吸心跳异常</b>：就地急救（CPR/AED如适用），拨打120。')+
+    li('<b>自伤/伤人（认知或重度抑郁者）</b>：移除危险物品、专人看护、保护性约束须医嘱并定时松解，及时转介。')+
+  '</ul>';
+  S.push(sec('九、紧急情况应急预案', emerg));
+
+  /* 十、健康教育与家属沟通 */
+  var sign='<ul>'+
+    li('健康教育：向长者及家属宣教疾病/用药/防跌倒防压疮知识，发放照护指导单。')+
+    li('家属沟通：定期反馈照护执行情况与变化，重大事项即时告知；尊重'+(e.religion&&e.religion!=='无'?('宗教信仰（'+e.religion+'）'):'文化习俗')+'与个人爱好'+(e.hobby?('（'+e.hobby+'）'):'')+'。')+
+  '</ul>'+
+    '<p class="hint" style="margin-top:12px">说明：本方案为机构内部照护辅助工具自动生成，正式照护等级与医疗处置须以有资质评估机构结论及医嘱为准。</p>';
+  S.push(sec('十、健康教育与家属沟通', sign));
+
+  document.getElementById('carePlanOutput').innerHTML = head + S.join('');
+}
+
+
+/* ==================== 模块4：风险台账 ==================== */
+document.getElementById('refreshRiskBtn').addEventListener('click', renderRiskTable);
+
+function renderRiskTable(){
+  var filterEid = document.getElementById('riskElderFilter').value;
+  var list = risks;
+  if(filterEid) list = list.filter(function(r){ return r.elderId===filterEid; });
+  var box = document.getElementById('riskTableContainer');
+  if(!list.length){ box.innerHTML='<div class="empty-state">暂无风险记录（保存评估后自动生成）</div>'; return; }
+  // 按长者分组：一位长者一行，所有风险写在一起
+  var groups={}, order=[];
+  list.forEach(function(r){
+    if(!groups[r.elderId]){ groups[r.elderId]=[]; order.push(r.elderId); }
+    groups[r.elderId].push(r);
+  });
+  function latest(arr){ var t=''; arr.forEach(function(r){ if((r.updatedAt||'')>t) t=r.updatedAt||t; }); return t; }
+  order.sort(function(a,b){ var ta=latest(groups[a]), tb=latest(groups[b]); return ta<tb?1:(ta>tb?-1:0); });
+  var html='<table class="data-table"><thead><tr><th style="width:9%">长者</th><th style="width:22%">风险类型</th><th>防控内容（同一长者合并展示）</th><th style="width:11%">最近更新</th></tr></thead><tbody>';
+  order.forEach(function(eid){
+    var arr=groups[eid], e=findElder(eid);
+    var types=arr.map(function(r){ return '<span class="tag tag-danger" style="margin:2px 4px 2px 0">'+r.type+'</span>'; }).join('');
+    var contents=arr.map(function(r){
+      return '<div style="margin:3px 0">· '+r.content+' <button class="btn btn-sm" style="padding:2px 10px;font-size:12px;margin-left:6px" onclick="editRisk(\''+r.id+'\')">编辑</button></div>';
+    }).join('');
+    html+='<tr><td><b>'+(e?e.name:'已删除')+'</b><div class="hint" style="font-size:12px">'+arr.length+' 项风险</div></td><td>'+types+'</td><td>'+contents+'</td><td>'+latest(arr)+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML = html;
+}
+
+window.editRisk = function(id){
+  var r = risks.find(function(x){ return x.id===id; });
+  if(!r) return;
+  var nc = prompt('修改风险防控内容：', r.content);
+  if(nc!==null && nc.trim()){
+    r.content = nc.trim();
+    r.updatedAt = today();
+    save(KEYS.RISKS, risks);
+    reloadAll();
+    renderRiskTable();
+  }
+};
+
+/* —— 复评操作：跳转综合评估并载入该长者上次评估结果 —— */
+var _ASSESS_MAP={disability:'assessDisability',physical:'assessPhysical',swallow:'assessSwallow',fall:'assessFall',cognitive:'assessCognitive',environment:'assessEnvironment'};
+function _switchToAssess(){
+  var tabBtn=document.querySelector('#navTabs button[data-module="module2"]');
+  if(tabBtn) tabBtn.click();
+  refreshElderSelects();
+}
+function _fillAssessForm(a){
+  if(!a) return false;
+  if(a.assessor) document.getElementById('assessStaff').value=a.assessor;
+  Object.keys(_ASSESS_MAP).forEach(function(k){
+    var el=document.getElementById(_ASSESS_MAP[k]);
+    if(el && a[k]!==undefined && a[k]!==null){ var ok=[].some.call(el.options,function(o){return o.value===a[k];}); if(ok) el.value=a[k]; }
+  });
+  var g=document.getElementById('assessDisability');
+  var want=a.grade||a.disability;
+  if(want){ var ok2=[].some.call(g.options,function(o){return o.value===want;}); if(ok2) g.value=want; }
+  return true;
+}
+function gotoReassess(eid){
+  _switchToAssess();
+  var sel=document.getElementById('assessElderSelect'); sel.value=eid;
+  var hasHist=assessments.some(function(a){return a.elderId===eid;});
+  document.getElementById('assessType').value = hasHist?'常规复评':'首次评估';
+  document.getElementById('assessDate').value = today();
+  var tip='';
+  if(hasHist){
+    var my=assessments.filter(function(a){return a.elderId===eid;});
+    my.sort(function(a,b){return (a.date||'')<(b.date||'')?-1:1;});
+    tip = _fillAssessForm(my[my.length-1]) ? '，已载入上次评估的等级与风险结果供参考，请按最新情况调整下方打分后保存。' : '，请尽快完成本次复评。';
+  }else{ tip='，该长者尚无评估记录，请完成首次评估。'; }
+  var card=document.querySelector('#module2 .card'); if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+  var nm=(findElder(eid)||{}).name||'';
+  setTimeout(function(){ alert('['+nm+'] 已切换到综合评估'+tip); },60);
+}
+function loadAssessToForm(id){
+  var a=assessments.filter(function(x){return x.id===id;})[0];
+  if(!a){ alert('未找到该评估记录'); return; }
+  _switchToAssess();
+  document.getElementById('assessElderSelect').value=a.elderId;
+  document.getElementById('assessType').value = a.assessType||'常规复评';
+  document.getElementById('assessDate').value = today();
+  _fillAssessForm(a);
+  var card=document.querySelector('#module2 .card'); if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+  var nm=(findElder(a.elderId)||{}).name||'';
+  setTimeout(function(){ alert('已载入['+nm+']此前评估记录，核对调整后保存即作为一次复评。'); },60);
+}
+
+/* ==================== 模块5：复评提醒 ==================== */
+function assessCycleDays(grade){
+  if(!grade) return 365;
+  if(grade.indexOf('4级')>-1 || grade.indexOf('3级')>-1) return 90;
+  if(grade.indexOf('2级')>-1) return 180;
+  if(grade.indexOf('1级')>-1) return 270; return 365;
+}
+function addDays(dateStr,days){ var d=new Date(dateStr); d.setDate(d.getDate()+days); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function renderReminders(){
+  var box=document.getElementById('reminderContainer');
+  if(!elders.length){ box.innerHTML='<div class="empty-state">暂无长者档案</div>'; return; }
+  var todayStr=today(),tms=new Date(todayStr).getTime(),DAY=86400000;
+  var html='<table class="data-table"><thead><tr><th>长者</th><th>当前等级</th><th>最近评估/建档</th><th>复评周期</th><th>下次复评</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  elders.forEach(function(e){
+    var my=assessments.filter(function(a){return a.elderId===e.id&&a.date;});
+    var base,baseLabel,cycle,grade='—';
+    if(my.length){ my.sort(function(a,b){return a.date<b.date?-1:1;}); var latest=my[my.length-1];
+      base=latest.date; baseLabel='评估 '+latest.date; grade=latest.grade||latest.disability||'—'; cycle=assessCycleDays(grade);
+    }else{ base=e.createdAt?e.createdAt.slice(0,10):todayStr; baseLabel='建档 '+base; cycle=30; }
+    var next=addDays(base,cycle); var left=Math.floor((new Date(next).getTime()-tms)/DAY); var st;
+    if(left<0) st='<span class="tag tag-danger">逾期'+(-left)+'天</span>';
+    else if(left<=30) st='<span class="tag tag-warning">临近('+left+'天)</span>';
+    else st='<span class="tag tag-success">正常</span>';
+    var op='<button class="btn btn-sm btn-primary" data-act="reassess" data-eid="'+e.id+'">去复评</button>';
+    if(left<0) op='<button class="btn btn-sm btn-danger" data-act="reassess" data-eid="'+e.id+'">立即复评</button>';
+    else if(left<=30) op='<button class="btn btn-sm btn-success" data-act="reassess" data-eid="'+e.id+'">去复评</button>';
+    html+='<tr><td>'+e.name+'</td><td>'+grade+'</td><td>'+baseLabel+'</td><td>'+cycle+'天</td><td>'+next+'</td><td>'+st+'</td><td>'+op+'</td></tr>';
+  });
+  html+='</tbody></table>'; box.innerHTML=html;
+  box.querySelectorAll('button[data-act="reassess"]').forEach(function(b){
+    b.addEventListener('click',function(){ gotoReassess(b.getAttribute('data-eid')); });
+  });
+}
+
+/* ==================== 模块6：服务记录 ==================== */
+document.getElementById('serviceItemChips').addEventListener('click', function(e){ var c=e.target.closest('.chip'); if(c) c.classList.toggle('chip-on'); });
+
+function readServiceForm(){
+  function gv(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+  return {
+    items: readChips('serviceItemChips'),
+    method: gv('serviceMethod'),
+    staff: gv('serviceStaff'),
+    duration: gv('serviceDuration'),
+    location: gv('serviceLocation'),
+    temp: gv('serviceTemp'), bp: gv('serviceBP'), pulse: gv('servicePulse'),
+    resp: gv('serviceResp'), spo2: gv('serviceSpo2'), glucose: gv('serviceGlucose'),
+    eat: gv('serviceEat'), sleep: gv('serviceSleep'), excrete: gv('serviceExcrete'),
+    mind: gv('serviceMind'), mood: gv('serviceMood'), skin: gv('serviceSkin'),
+    note: gv('serviceNote'), followup: gv('serviceFollowup'),
+    needReport: document.getElementById('serviceNeedReport').checked,
+    reportTo: gv('serviceReportTo')
+  };
+}
+
+document.getElementById('saveServiceBtn').addEventListener('click', function(){
+  var eid = document.getElementById('serviceElderSelect').value;
+  var f = readServiceForm();
+  var date = document.getElementById('serviceDate').value || today();
+  if(!eid){ alert('请选择长者'); return; }
+  if(!f.note){ alert('请填写服务过程/记录内容'); return; }
+  services.push({ id:uid(), elderId:eid, date:date, items:f.items, method:f.method, staff:f.staff,
+    duration:f.duration, location:f.location, temp:f.temp, bp:f.bp, pulse:f.pulse, resp:f.resp,
+    spo2:f.spo2, glucose:f.glucose, eat:f.eat, sleep:f.sleep, excrete:f.excrete, mind:f.mind,
+    mood:f.mood, skin:f.skin, note:f.note, followup:f.followup, needReport:f.needReport,
+    reportTo:f.reportTo, createdAt:new Date().toISOString() });
+  save(KEYS.SERVICES, services);
+  reloadAll();
+  ['serviceNote','serviceFollowup','serviceTemp','serviceBP','servicePulse','serviceResp','serviceSpo2','serviceGlucose','serviceSkin','serviceReportTo'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('serviceItemChips').querySelectorAll('.chip-on').forEach(function(c){ c.classList.remove('chip-on'); });
+  document.getElementById('serviceNeedReport').checked=false;
+  renderServiceList();
+  alert('服务记录已保存');
+});
+
+document.getElementById('refreshServiceBtn').addEventListener('click', renderServiceList);
+(function(){ var fm=document.getElementById('serviceFilterMethod'); if(fm) fm.addEventListener('change', renderServiceList); })();
+
+function renderServiceList(){
+  var filterEid = document.getElementById('serviceFilterElder').value;
+  var fmethod = (document.getElementById('serviceFilterMethod')||{}).value || '';
+  var list = services;
+  if(filterEid) list = list.filter(function(s){ return s.elderId===filterEid; });
+  if(fmethod) list = list.filter(function(s){ return s.method===fmethod; });
+  var box = document.getElementById('serviceListContainer');
+  var statBox = document.getElementById('serviceStatBar');
+  if(statBox){
+    var ym = today().slice(0,7);
+    var monthCnt = services.filter(function(s){ return (s.date||'').slice(0,7)===ym; }).length;
+    var elders = {}; services.forEach(function(s){ elders[s.elderId]=1; });
+    var reportCnt = services.filter(function(s){ return s.needReport; }).length;
+    statBox.innerHTML = '共 <b>'+services.length+'</b> 条记录 · 本月服务 <b>'+monthCnt+'</b> 次 · 涉及长者 <b>'+Object.keys(elders).length+'</b> 位 · 待上报 <b>'+reportCnt+'</b> 条';
+  }
+  if(!list.length){ box.innerHTML='<div class="empty-state">暂无服务记录</div>'; return; }
+  var html='<table class="data-table"><thead><tr><th>长者</th><th>日期</th><th>方式</th><th>服务项目</th><th>人员/耗时</th><th>状况摘要</th><th>上报</th><th>操作</th></tr></thead><tbody>';
+  list.slice().reverse().forEach(function(s){
+    var e = findElder(s.elderId);
+    var items = (s.items&&s.items.length)?s.items.join('、'):'—';
+    var seg=[]; if(s.eat)seg.push('进食:'+s.eat); if(s.mind)seg.push('精神:'+s.mind); if(s.mood)seg.push('情绪:'+s.mood);
+    var segHtml = seg.length?seg.join('；'):'—';
+    if(s.needReport) segHtml += ' <span class="tag" style="background:#fff3e0;color:#b26a00">需上报</span>';
+    var rep = s.needReport?'<span class="tag" style="background:#fdecea;color:#c0392b">上报</span>':'—';
+    html += '<tr><td><strong>'+(e?e.name:'已删除')+'</strong>'+(e&&e.room?'<div class="hint" style="font-size:12px">'+e.room+'</div>':'')+'</td>'
+      +'<td>'+s.date+'</td>'
+      +'<td>'+(s.method||'—')+'</td>'
+      +'<td style="max-width:160px">'+items+'</td>'
+      +'<td>'+(s.staff||'—')+(s.duration?'<div class="hint" style="font-size:12px">'+s.duration+'分钟</div>':'')+'</td>'
+      +'<td>'+segHtml+'</td>'
+      +'<td>'+rep+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn btn-sm vs" data-id="'+s.id+'">查看</button> <button class="btn btn-sm vd" data-id="'+s.id+'" style="background:#e74c3c;color:#fff;margin-left:6px">删除</button></td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML = html;
+}
+
+function viewService(id){
+  var s=null; for(var i=0;i<services.length;i++){ if(services[i].id===id){ s=services[i]; break; } }
+  if(!s){ alert('记录不存在'); return; }
+  var e = findElder(s.elderId);
+  function row(k,v){ return '<tr><td style="color:#8895a7;padding:8px 12px;white-space:nowrap;vertical-align:top;border-bottom:1px solid #f0f3f7">'+k+'</td><td style="padding:8px 12px;color:#4a332a;border-bottom:1px solid #f0f3f7">'+(v===''||v==null?'—':v)+'</td></tr>'; }
+  var items=(s.items&&s.items.length)?s.items.join('、'):'—';
+  var vit=[]; if(s.temp)vit.push('体温 '+s.temp+'℃'); if(s.bp)vit.push('血压 '+s.bp); if(s.pulse)vit.push('脉搏 '+s.pulse); if(s.resp)vit.push('呼吸 '+s.resp); if(s.spo2)vit.push('血氧 '+s.spo2+'%'); if(s.glucose)vit.push('血糖 '+s.glucose);
+  var body='<table style="width:100%;border-collapse:collapse;font-size:14px">'+
+    row('长者', (e?e.name:'已删除')+(e&&e.room?'（'+e.room+'）':''))+
+    row('记录日期', s.date)+
+    row('服务方式', s.method)+
+    row('服务项目', items)+
+    row('服务人员/耗时', (s.staff||'—')+(s.duration?('（'+s.duration+'分钟）'):''))+
+    row('服务地点', s.location)+
+    row('生命体征', vit.join(' · '))+
+    row('进食情况', s.eat)+ row('睡眠情况', s.sleep)+ row('排泄情况', s.excrete)+
+    row('精神状态', s.mind)+ row('情绪状态', s.mood)+ row('皮肤/管路', s.skin)+
+    row('服务过程/异常', s.note)+
+    row('需跟进事项', s.followup)+
+    row('上报', s.needReport?('需上报/交接'+(s.reportTo?('：'+s.reportTo):'')):'否')+
+    '</table>';
+  var mask=document.createElement('div');
+  mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  mask.innerHTML='<div style="background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+
+    '<div style="position:sticky;top:0;background:#fff;padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center">'+
+    '<b style="font-size:16px;color:#a8301f">📝 服务记录详情</b>'+
+    '<button class="btn btn-sm svcClose">关闭</button></div>'+
+    '<div style="padding:12px 20px 24px">'+body+'</div></div>';
+  mask.addEventListener('click', function(ev){ if(ev.target===mask) mask.remove(); });
+  document.body.appendChild(mask);
+  mask.querySelector('.svcClose').addEventListener('click', function(){ mask.remove(); });
+}
+
+function delService(id){
+  var s=null; for(var i=0;i<services.length;i++){ if(services[i].id===id){ s=services[i]; break; } }
+  if(!s){ alert('记录不存在'); return; }
+  safeDelConfirm('删除服务记录','即将删除 '+(s.date||'该')+' 的服务记录，删除后不可恢复，请谨慎操作。','删除记录',function(){
+    services = services.filter(function(x){ return x.id!==id; });
+    save(KEYS.SERVICES, services);
+    reloadAll();
+    renderServiceList();
+  });
+}
+
+document.getElementById('serviceListContainer').addEventListener('click', function(ev){
+  var t = ev.target;
+  if(!t || t.tagName!=='BUTTON') return;
+  var id = t.getAttribute('data-id'); if(!id) return;
+  if(t.classList.contains('vs')) viewService(id);
+  else if(t.classList.contains('vd')) delService(id);
+});
+
+/* ==================== 模块7：压疮专项 ==================== */
+document.getElementById('savePressureBtn').addEventListener('click', function(){
+  var eid = document.getElementById('pressureElderSelect').value;
+  if(!eid){ alert('请选择长者'); return; }
+  var fileInput = document.getElementById('pressureImage');
+  var file = fileInput.files[0];
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = ev.target.result;
+    var obj = {
+      id: uid(),
+      elderId: eid,
+      location: document.getElementById('pressureLocation').value.trim(),
+      stage: document.getElementById('pressureStage').value,
+      length: document.getElementById('pressureLength').value,
+      width: document.getElementById('pressureWidth').value,
+      depth: document.getElementById('pressureDepth').value,
+      exudate: document.getElementById('pressureExudate').value.trim(),
+      dressing: document.getElementById('pressureDressing').value.trim(),
+      braden: document.getElementById('pressureBraden').value,
+      pain: document.getElementById('pressurePain').value,
+      result: document.getElementById('pressureResult').value,
+      careDate: document.getElementById('pressureCareDate').value || today(),
+      image: img,
+      date: today()
+    };
+    ulcers.push(obj);
+    save(KEYS.ULCERS, ulcers);
+    reloadAll();
+    renderUlcerList();
+    clearUlcerForm();
+    alert('压疮记录已保存，照护方案中的压疮护理条款已同步');
+  };
+  if(file) reader.readAsDataURL(file);
+  else reader.onload({target:{result:''}});
+});
+
+function clearUlcerForm(){
+  /* 随访续填：保留长者、部位、分期、Braden、转归，方便同一创面下次只改尺寸+照片即存 */
+  ['pressureLength','pressureWidth','pressureDepth','pressureExudate','pressureDressing','pressurePain','pressureCareDate'].forEach(function(id){
+    document.getElementById(id).value='';
+  });
+  document.getElementById('pressureImage').value='';
+}
+
+
+var ulcerCollapsed={};
+function ulcerDateDesc(a,b){var da=a.date||'',db=b.date||'';return da<db?1:(da>db?-1:0);}
+
+function renderUlcerList(){
+  var body=document.getElementById('ulcerListBody');
+  var statsEl=document.getElementById('ulcerStats');
+  var searchEl=document.getElementById('ulcerSearchInput');
+  var kw=(searchEl?searchEl.value:'').trim().toLowerCase();
+  if(!ulcers.length){ if(statsEl)statsEl.textContent=''; if(body)body.innerHTML='<div class="empty-state">暂无压疮记录。保存后会在此按<b>长者</b>、按<b>创面部位</b>自动归类，历次随访照片集中在同一创面下查看。</div>'; return; }
+
+  /* 先按长者分组 */
+  var byElder={};
+  ulcers.forEach(function(u){ (byElder[u.elderId]=byElder[u.elderId]||[]).push(u); });
+
+  /* 统计：创面数 / 长者数 / 随访条数 / 未愈合 */
+  var woundCount=0, activeCount=0;
+  Object.keys(byElder).forEach(function(eid){
+    var locs={}; byElder[eid].forEach(function(u){ var k=u.location||'未标注部位'; (locs[k]=locs[k]||[]).push(u); });
+    Object.keys(locs).forEach(function(L){ woundCount++; var latest=locs[L].slice().sort(ulcerDateDesc)[0]; if(latest&&latest.result&&latest.result!=='已愈合')activeCount++; });
+  });
+  if(statsEl)statsEl.textContent='共 '+woundCount+' 个创面 · '+Object.keys(byElder).length+' 位长者 · '+ulcers.length+' 次随访 · 未愈合 '+activeCount;
+
+  var html='';
+  var elderIds=Object.keys(byElder).sort(function(a,b){var ea=findElder(a),eb=findElder(b);return (ea?ea.name:'').localeCompare((eb?eb.name:''),'zh');});
+  elderIds.forEach(function(eid){
+    var e=findElder(eid);
+    var recs=byElder[eid];
+    var elderTxt=((e?(e.name+' '+(e.room||'')):'已删除长者')).toLowerCase();
+    var elderMatch = kw && elderTxt.indexOf(kw)>=0;
+
+    /* 长者内部按创面部位分组 */
+    var byLoc={}; recs.forEach(function(u){ var k=u.location||'未标注部位'; (byLoc[k]=byLoc[k]||[]).push(u); });
+    var locs=Object.keys(byLoc);
+    var woundBlocks='';
+    locs.forEach(function(loc){
+      var recsL=byLoc[loc].slice().sort(ulcerDateDesc);
+      var latest=recsL[0];
+      var match = !kw || elderMatch || (loc||'').toLowerCase().indexOf(kw)>=0 || recsL.some(function(u){return ((u.stage||'')+'').toLowerCase().indexOf(kw)>=0;});
+      if(!match) return;
+      var key=eid+'@@'+loc;
+      var collapsed=ulcerCollapsed[key];
+      var sz=(latest.length||'?')+'×'+(latest.width||'?')+(latest.depth?'×'+latest.depth:'');
+      var rs2=latest.result||'—';
+      var rcls=rs2==='已愈合'?'#2e8b57':(rs2==='进展中'?'#c0392b':'#c8791f');
+      var photos=recsL.filter(function(u){return u.image;});
+      var thumb=photos.length?'<img src="'+photos[0].image+'" style="width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid #e6cdbd"/>':'<span style="color:#b8a89a;font-size:12px">无照片</span>';
+
+      var timeline='';
+      recsL.forEach(function(u){
+        var ph=u.image?'<img data-vimg="'+u.id+'" src="'+u.image+'" alt="压疮" title="点击放大查看" style="width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid #e6cdbd;cursor:pointer"/>':'<span style="color:#b8a89a;font-size:12px">无照片</span>';
+        timeline+='<div style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px dashed #f0ddd2">'+
+          '<div style="min-width:92px">'+ph+'</div>'+
+          '<div style="flex:1;font-size:13px;color:#4a332a;line-height:1.7"><b>'+u.date+'</b>　'+(u.stage||'')+'　'+((u.length||'?')+'×'+(u.width||'?')+'cm')+(u.result?'　<span style="color:'+(u.result==='已愈合'?'#2e8b57':(u.result==='进展中'?'#c0392b':'#c8791f'))+';font-weight:600">'+u.result+'</span>':'')+'<br><span style="color:#9a7b6a;font-size:12px">渗液:'+(u.exudate||'—')+' ｜ 换药:'+(u.dressing||'—')+' ｜ Braden:'+(u.braden||'—')+' ｜ 疼痛:'+(u.pain!==''&&u.pain!=null?(u.pain+'分'):'—')+' ｜ 换药日:'+(u.careDate||'—')+'</span></div>'+
+          '<div style="white-space:nowrap"><button class="btn btn-sm vu" data-id="'+u.id+'">查看</button> <button class="btn btn-sm vd" data-id="'+u.id+'" style="background:#e74c3c;color:#fff;margin-left:4px">删除</button></div>'+
+          '</div>';
+      });
+
+      woundBlocks+='<div style="border:1px solid #f0ddd2;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fffaf6">'+
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
+          '<span class="uw-toggle" data-key="'+encodeURIComponent(key)+'" style="cursor:pointer;font-weight:700;color:#a8301f">'+(collapsed?'▸':'▾')+' '+(loc||'未标注部位')+' <span style="font-weight:400;color:#9a7b6a;font-size:12px">'+recsL.length+' 次随访</span></span>'+
+          thumb+
+          '<span class="tag" style="background:#f3d9cf;color:#a8301f">'+(latest.stage||'—')+'</span>'+
+          '<span class="tag" style="background:'+rcls+';color:#fff">'+rs2+'</span>'+
+          '<span style="font-size:12px;color:#9a7b6a">最新 '+sz+'cm ｜ 最近 '+(latest.date||'—')+'</span>'+
+          '<button class="btn btn-sm uf" data-eid="'+eid+'" data-loc="'+encodeURIComponent(loc)+'" style="margin-left:auto;background:#c0392b;color:#fff">＋ 追加随访 / 换药拍照</button>'+
+        '</div>'+
+        (collapsed?'':'<div style="margin-top:6px">'+timeline+'</div>')+
+      '</div>';
+    });
+
+    if(kw && !woundBlocks) return;
+    html+='<div style="border:1px solid #f0ddd2;border-radius:12px;padding:12px 14px;margin-bottom:14px;background:linear-gradient(180deg,#fff8f4,#fffdfb);box-shadow:0 2px 10px rgba(178,60,40,.06)">'+
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #f6e7de;padding-bottom:8px;margin-bottom:4px">'+
+        '<b style="font-size:16px;color:#a8301f">'+(e?e.name:'已删除长者')+'</b>'+
+        (e&&e.room?'<span style="font-size:12px;color:#9a7b6a">'+e.room+' 房</span>':'')+
+        '<span style="font-size:12px;color:#9a7b6a">'+locs.length+' 个创面 · '+recs.length+' 次随访</span>'+
+      '</div>'+
+      (woundBlocks||'<div style="color:#b8a89a;font-size:13px;padding:4px">无匹配创面</div>')+
+    '</div>';
+  });
+
+  if(!html){ html='<div class="empty-state">没有匹配「'+(searchEl?searchEl.value:'')+'」的压疮记录</div>'; }
+  if(body)body.innerHTML=html;
+}
+
+function viewUlcer(id){
+  var u=null; for(var i=0;i<ulcers.length;i++){ if(ulcers[i].id===id){ u=ulcers[i]; break; } }
+  if(!u){ alert('记录不存在'); return; }
+  var e = findElder(u.elderId);
+  function row(k,v){ return '<tr><td style="color:#8895a7;padding:8px 12px;white-space:nowrap;vertical-align:top;border-bottom:1px solid #f0f3f7">'+k+'</td><td style="padding:8px 12px;color:#4a332a;border-bottom:1px solid #f0f3f7">'+(v===''||v==null?'—':v)+'</td></tr>'; }
+  var img = u.image ? '<img src="'+u.image+'" style="max-width:300px;max-height:300px;border-radius:10px;display:block;margin-top:4px"/>' : '未上传图片';
+  var body='<table style="width:100%;border-collapse:collapse;font-size:14px">'+
+    row('长者', e?e.name:'已删除')+
+    row('记录日期', u.date)+
+    row('本次换药日期', u.careDate)+
+    row('压疮位置', u.location)+
+    row('分期', u.stage)+
+    row('尺寸 长×宽×深(cm)', (u.length||'-')+'×'+(u.width||'-')+'×'+(u.depth||'-'))+
+    row('渗液情况', u.exudate)+
+    row('换药方式', u.dressing)+
+    row('Braden评分', u.braden)+
+    row('疼痛评分(NRS)', (u.pain!==''&&u.pain!=null)?(u.pain+'分'):'')+
+    row('转归状态', u.result)+
+    row('伤口图片', img)+
+    '</table>';
+  var mask=document.createElement('div');
+  mask.id='ulcerModalMask';
+  mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  mask.innerHTML='<div style="background:#fff;border-radius:14px;max-width:580px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+
+    '<div style="position:sticky;top:0;background:#fff;padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center">'+
+    '<b style="font-size:16px;color:#a8301f">🩹 压疮记录详情</b>'+
+    '<button class="btn btn-sm" id="ulcerCloseBtn">关闭</button></div>'+
+    '<div style="padding:12px 20px 24px">'+body+'</div></div>';
+  mask.addEventListener('click', function(ev){ if(ev.target===mask) mask.remove(); });
+  document.body.appendChild(mask);
+  document.getElementById('ulcerCloseBtn').addEventListener('click', function(){ mask.remove(); });
+}
+
+function delUlcer(id){
+  var u=null; for(var i=0;i<ulcers.length;i++){ if(ulcers[i].id===id){ u=ulcers[i]; break; } }
+  if(!u){ alert('记录不存在'); return; }
+  safeDelConfirm('删除压疮记录','即将删除 '+(u.date||'该')+'（'+(u.location||'部位不详')+'，'+(u.stage||'分期不详')+'）的压疮记录，删除后不可恢复，请谨慎操作。','删除记录',function(){
+    ulcers = ulcers.filter(function(x){ return x.id!==id; });
+    save(KEYS.ULCERS, ulcers);
+    reloadAll();
+    renderUlcerList();
+  });
+}
+
+document.getElementById('pressureListContainer').addEventListener('click', function(ev){
+  var t = ev.target;
+  if(!t || t.tagName!=='BUTTON') return;
+  var id = t.getAttribute('data-id'); if(!id) return;
+  if(t.classList.contains('vu')) viewUlcer(id);
+  else if(t.classList.contains('vd')) delUlcer(id);
+});
+
+/* —— 压疮分组交互：折叠 / 追加随访 / 搜索 / 展开收起 —— */
+function gotoUlcFollow(eid,loc){
+  var es=document.getElementById('pressureElderSelect'); if(es) es.value=eid;
+  var locIn=document.getElementById('pressureLocation'); if(locIn) locIn.value=(loc==='未标注部位'?'':loc);
+  var st=document.getElementById('pressureStage'), br=document.getElementById('pressureBraden'), rz=document.getElementById('pressureResult');
+  var btn=document.getElementById('savePressureBtn'); if(btn) btn.scrollIntoView({behavior:'smooth',block:'center'});
+  if(locIn){ locIn.focus(); }
+}
+(function(){
+  var cont=document.getElementById('pressureListContainer');
+  var sInput=document.getElementById('ulcerSearchInput');
+  if(sInput) sInput.addEventListener('input', renderUlcerList);
+  var ea=document.getElementById('ulcerExpandAll');
+  if(ea) ea.addEventListener('click', function(){ ulcerCollapsed={}; renderUlcerList(); });
+  var ca=document.getElementById('ulcerCollapseAll');
+  if(ca) ca.addEventListener('click', function(){ var keys={}; ulcers.forEach(function(u){ keys[u.elderId+'@@'+(u.location||'未标注部位')]=1; }); ulcerCollapsed=keys; renderUlcerList(); });
+  if(cont) cont.addEventListener('click', function(ev){
+    var tg=ev.target.closest ? ev.target.closest('.uw-toggle') : null;
+    if(tg){ var k=decodeURIComponent(tg.getAttribute('data-key')); ulcerCollapsed[k]=!ulcerCollapsed[k]; renderUlcerList(); return; }
+    var uf=ev.target.closest ? ev.target.closest('.uf') : null;
+    if(uf){ gotoUlcFollow(uf.getAttribute('data-eid'), decodeURIComponent(uf.getAttribute('data-loc'))); return; }
+    var vi=ev.target.closest ? ev.target.closest('[data-vimg]') : null;
+    if(vi){ viewUlcer(vi.getAttribute('data-vimg')); return; }
+  });
+})();
+
+/* ==================== 模块8：用药登记 ==================== */
+document.getElementById('saveMedBtn').addEventListener('click', function(){
+  var eid = document.getElementById('medElderSelect').value;
+  var name = document.getElementById('medName').value.trim();
+  if(!eid){ alert('请选择长者'); return; }
+  if(!name){ alert('请填写药品名称'); return; }
+  var times = [];
+  document.querySelectorAll('#medTimeBox input[type=checkbox]:checked').forEach(function(c){ times.push(c.value); });
+  var _tc = document.getElementById('medTimeCustom').value.trim();
+  if(_tc){ times.push(_tc); }
+  if(!times.length){ alert('请至少勾选或填写一个服用时间'); return; }
+  var obj = {
+    id: uid(),
+    elderId: eid,
+    name: name,
+    brand: document.getElementById('medBrand').value.trim(),
+    spec: document.getElementById('medSpec').value.trim(),
+    dose: document.getElementById('medDose').value.trim(),
+    times: times,
+    time: times.join('、'),
+    route: document.getElementById('medRoute').value,
+    freq: document.getElementById('medFreq').value,
+    startDate: document.getElementById('medStart').value,
+    selfDrug: document.getElementById('medSelf').value,
+    contraindication: document.getElementById('medContraindication').value.trim(),
+    adverse: document.getElementById('medAdverse').value.trim(),
+    expiry: document.getElementById('medExpiry').value,
+    remaining: document.getElementById('medRemaining').value,
+    date: today()
+  };
+  meds.push(obj);
+  save(KEYS.MEDS, meds);
+  reloadAll();
+  renderMedList();
+  clearMedForm();
+  alert('用药已保存，照护方案用药条款已同步');
+});
+
+function clearMedForm(){
+  ['medName','medBrand','medSpec','medDose','medContraindication','medAdverse','medExpiry','medRemaining','medStart'].forEach(function(id){
+    document.getElementById(id).value='';
+  });
+  document.querySelectorAll('#medTimeBox input[type=checkbox]').forEach(function(c){c.checked=false;var l=c.closest('label');if(l)l.classList.remove('sel')}); document.getElementById('medTimeCustom').value='';
+  document.getElementById('medRoute').value='口服';
+  document.getElementById('medFreq').value='每日一次(qd)';
+  document.getElementById('medSelf').value='机构供药';
+}
+
+document.getElementById('printMedCardBtn').addEventListener('click', function(){
+  var eid = document.getElementById('medElderSelect').value;
+  if(!eid){ var fs0=document.getElementById('medListFilter'); if(fs0) eid=fs0.value; }
+  if(!eid){ alert('请先在上方选择要打印用药清单的长者'); return; }
+  var e = findElder(eid);
+  var list = meds.filter(function(m){ return m.elderId===eid; });
+  if(!list.length){ alert('该长者暂无用药记录'); return; }
+  var todayMs = Date.now();
+  var rows='';
+  list.forEach(function(m){
+    var warn='正常';
+    if(m.expiry){ var exp=new Date(m.expiry).getTime(); var d=Math.floor((exp-todayMs)/(1000*60*60*24)); if(d<0) warn='已过期'; else if(d<=30) warn='临期'+d+'天'; else warn='正常'; }
+    if(m.remaining && Number(m.remaining)<=5){ warn = warn==='正常'?'药量不足':warn+'／药量不足'; }
+    var tArr=(m.times&&m.times.length)?m.times:(m.time?String(m.time).split('、'):['—']);
+    rows += '<tr><td>'+m.name+'</td><td>'+(m.route||'口服')+'</td><td>'+(m.freq||'—')+'</td><td>'+(m.spec||'—')+'</td><td>'+(m.dose||'—')+'</td><td>'+tArr.join('、')+'</td><td>'+(m.selfDrug||'机构供药')+'</td><td>'+(m.expiry||'—')+'</td><td>'+(m.remaining||'—')+'</td><td>'+warn+'</td></tr>';
+  });
+  var heads=['药品','途径','频次','规格','单次剂量','服用时间','来源','有效期','剩余','预警'];
+  var html='<div style="padding:20px"><h2 style="text-align:center;color:#a8301f">用药清单 · '+(e?e.name:'')+'</h2>'+
+    '<p style="text-align:center;color:#9a7464">房间：'+(e?e.room:'—')+'　共 '+list.length+' 种药　打印日期：'+today()+'</p>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:13px">'+
+    '<thead><tr>'+heads.map(function(h){return '<th style="border:1px solid #a8301f;background:#f7e7da;padding:6px">'+h+'</th>';}).join('')+'</tr></thead>'+
+    '<tbody>'+rows+'</tbody></table>'+
+    '<p style="color:#c0392b;font-size:12px;margin-top:14px">注：本清单仅供照护参考，具体用药以医嘱及药品说明书为准，须三查七对后执行。</p>'+
+    '</div>';
+  var _w = window.open('', '_blank');
+  if(_w && _w.document){
+    _w.document.write('<html><head><title>用药清单 · '+(e?e.name:'')+'</title><style>body{font-family:微软雅黑;padding:20px}table{page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #94a3b8;padding:6px;text-align:center}'+
+      '@media print{thead{display:table-header-group}}</style></head><body>'+html+'</body></html>');
+    _w.document.close();
+    _w.focus();
+    setTimeout(function(){ try{ _w.print(); }catch(err){} }, 300);
+  } else {
+    var _if = document.createElement('iframe');
+    _if.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(_if);
+    var _d = _if.contentWindow.document;
+    _d.open();
+    _d.write('<html><head><title>用药清单 · '+(e?e.name:'')+'</title><style>body{font-family:微软雅黑;padding:20px}table{page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #94a3b8;padding:6px;text-align:center}'+
+      '@media print{thead{display:table-header-group}}</style></head><body>'+html+'</body></html>');
+    _d.close();
+    setTimeout(function(){
+      try{ _if.contentWindow.focus(); _if.contentWindow.print(); }catch(err){}
+      setTimeout(function(){ try{ if(_if && _if.parentNode) document.body.removeChild(_if); }catch(e2){} }, 4000);
+    }, 300);
+  }
+});
+
+function renderMedList(){
+  var box = document.getElementById('medListContainer');
+  var filterSel = document.getElementById('medListFilter');
+  if(filterSel){
+    var cur = filterSel.value;
+    var seen = {};
+    var opts = '<option value="">全部长者</option>';
+    meds.forEach(function(m){ if(!seen[m.elderId]){ seen[m.elderId]=1; var e=findElder(m.elderId); opts += '<option value="'+m.elderId+'">'+(e?e.name:'已删除')+'</option>'; } });
+    filterSel.innerHTML = opts;
+    filterSel.value = (cur && seen[cur]) ? cur : '';
+  }
+  if(!meds.length){ box.innerHTML='<div class="empty-state">暂无用药记录</div>'; return; }
+  var filt = filterSel ? filterSel.value : '';
+  var todayMs = Date.now();
+  var groups = {}; var order = [];
+  meds.slice().reverse().forEach(function(m){
+    if(!groups[m.elderId]){ groups[m.elderId]=[]; order.push(m.elderId); }
+    groups[m.elderId].push(m);
+  });
+  var html='';
+  order.forEach(function(eid){
+    if(filt && eid!==filt) return;
+    var arr = groups[eid]; var e = findElder(eid);
+    html += '<div class="med-elder-block"><div class="med-elder-head">👴 '+(e?e.name:'已删除')+(e&&e.room?'（'+e.room+'）':'')+' · 共 '+arr.length+' 种药</div>';
+    html += '<table class="data-table"><thead><tr><th>药品</th><th>途径</th><th>频次</th><th>规格</th><th>剂量</th><th>服用时间</th><th>来源</th><th>有效期</th><th>剩余</th><th>预警</th></tr></thead><tbody>';
+    arr.forEach(function(m){
+      var warn='';
+      if(m.expiry){ var exp=new Date(m.expiry).getTime(); var d=Math.floor((exp-todayMs)/(1000*60*60*24)); if(d<0) warn+='<span class="tag tag-danger">已过期</span> '; else if(d<=30) warn+='<span class="tag tag-warning">临期'+d+'天</span> '; }
+      if(m.remaining && Number(m.remaining)<=5) warn+='<span class="tag tag-warning">药量不足</span>';
+      if(!warn) warn='<span class="tag tag-success">正常</span>';
+      var tArr=(m.times&&m.times.length)?m.times:(m.time?String(m.time).split('、'):['—']);
+      var tHtml=tArr.map(function(t){return '<span class="tag" style="background:#f7e7da;color:#a8301f">'+t+'</span>';}).join(' ');
+      html += '<tr><td><strong>'+m.name+'</strong></td><td>'+(m.route||'口服')+'</td><td>'+(m.freq||'—')+'</td><td>'+(m.spec||'—')+'</td><td>'+(m.dose||'—')+'</td><td>'+tHtml+'</td><td>'+(m.selfDrug||'机构供药')+'</td><td>'+(m.expiry||'—')+'</td><td>'+(m.remaining||'—')+'</td><td>'+warn+'</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  });
+  box.innerHTML = html || '<div class="empty-state">该长者暂无用药记录</div>';
+}
+(function(){
+  var fs=document.getElementById('medListFilter'); if(fs) fs.addEventListener('change', renderMedList);
+  var tb=document.getElementById('medTimeBox'); if(tb) tb.addEventListener('change', function(ev){ if(ev.target && ev.target.type==='checkbox'){ var l=ev.target.closest('label'); if(l) l.classList.toggle('sel', ev.target.checked); } });
+})();
+
+/* ==================== 评估保存时自动生成风险台账 ==================== */
+function syncRisksFromAssessment(assess){
+  var eid = assess.elderId;
+  // 先删除该长者旧风险
+  risks = risks.filter(function(r){ return r.elderId!==eid; });
+  var items = [];
+  if(assess.fall==='高') items.push({type:'跌倒风险', content:'床栏拉起、地面防滑、夜间巡视、如厕陪同'});
+  else if(assess.fall==='中') items.push({type:'跌倒风险', content:'保持通道畅通、防滑提示'});
+  if(assess.swallow==='高') items.push({type:'噎食风险', content:'软食慢喂、备吸痰设备、进食时勿说话'});
+  else if(assess.swallow==='中') items.push({type:'噎食风险', content:'注意进食体位与速度'});
+  if(assess.cognitive.indexOf('认知')>-1) items.push({type:'走失风险', content:'佩戴身份手环、门禁管理、加强巡视'});
+  if(assess.environment==='高') items.push({type:'环境风险', content:'地面防滑、照明充足、物品固定、呼叫器可用'});
+  if(assess.physical==='完全依赖') items.push({type:'压疮风险', content:'每2小时翻身、皮肤评估、减压垫使用'});
+  if(assess.morse){ if(assess.morse.score>=45) items.push({type:'跌倒风险(高危)',content:'Morse '+assess.morse.score+'分高危：床栏拉起、地面防滑、夜间巡视、如厕陪同'});
+    else if(assess.morse.score>=25) items.push({type:'跌倒风险(中危)',content:'Morse '+assess.morse.score+'分中危：保持通道畅通、扶手、防滑'}); }
+  if(assess.mna){ if(assess.mna.score<=7) items.push({type:'营养不良',content:'MNA-SF '+assess.mna.score+'分：营养科会诊、高蛋白饮食、监测体重'});
+    else if(assess.mna.score<=11) items.push({type:'营养风险',content:'MNA-SF '+assess.mna.score+'分：加强营养支持、调整膳食'}); }
+  if(assess.gds){ if(assess.gds.score>=12) items.push({type:'抑郁风险(重度)',content:'GDS-15 '+assess.gds.score+'分：心理慰藉、加强巡视防自伤，尽快转介精神心理/老年科'});
+    else if(assess.gds.score>=9) items.push({type:'抑郁风险(中度)',content:'GDS-15 '+assess.gds.score+'分：心理慰藉、鼓励社交，建议专业心理评估'}); }
+  var now = today();
+  items.forEach(function(it){
+    risks.push({ id:uid(), elderId:eid, type:it.type, content:it.content, updatedAt:now });
+  });
+  save(KEYS.RISKS, risks);
+  reloadAll();
+}
+
+// 重写保存评估按钮事件（增加风险同步）
+var origSaveAssess = document.getElementById('saveAssessBtn').onclick;
+document.getElementById('saveAssessBtn').addEventListener('click', function(){
+  // 原有保存逻辑已在上面绑定，这里补充同步
+  var eid = document.getElementById('assessElderSelect').value;
+  if(!eid) return;
+  // 等保存后再同步（用setTimeout确保原逻辑先执行）
+  setTimeout(function(){
+    var latest = assessments.filter(function(a){ return a.elderId===eid; }).pop();
+    if(latest) syncRisksFromAssessment(latest);
+    renderRiskTable();
+  }, 50);
+});
+
+/* ==================== 初始化 ==================== */
+function init(){
+  reloadAll();
+  refreshElderSelects();
+  renderChips('elderHistoryChips', HISTORY_PRESETS, []);
+  renderChips('elderAllergyChips', ALLERGY_PRESETS, []);
+  // 设置日期默认值
+  document.getElementById('serviceDate').value = today();
+  document.getElementById('assessDate').value = today();
+  document.getElementById('pressureCareDate').value = today();
+  renderScoreBox();
+  renderCgaScales();
+  // 初始化渲染
+  renderElderList();
+  renderAssessList();
+  renderRiskTable();
+  renderReminders();
+  renderServiceList();
+  renderUlcerList();
+  renderPlanList();
+  renderMedList();
+  // 若首次使用，提示
+  if(!elders.length && !localStorage.getItem('nursing_inited')){
+    localStorage.setItem('nursing_inited','1');
+  }
+}
+/* ==================== 数据备份 / 导入 ==================== */
+document.getElementById('exportDataBtn').addEventListener('click', function(){
+  var dump={exportedAt:new Date().toISOString(),elders:elders,assessments:assessments,carePlans:load(KEYS.PLANS),risks:risks,services:services,ulcers:ulcers,medications:meds};
+  var blob=new Blob([JSON.stringify(dump)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='养老助手备份_'+today()+'.json'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('importDataBtn').addEventListener('click', function(){ document.getElementById('importDataFile').click(); });
+document.getElementById('importDataFile').addEventListener('change', function(ev){
+  var f=ev.target.files[0]; if(!f) return; var fr=new FileReader();
+  fr.onload=function(e){ try{ var d=JSON.parse(e.target.result);
+    if(!d.elders){alert('备份文件格式不正确');return;}
+    if(!confirm('导入将覆盖当前全部数据，确认继续？')) return;
+    save(KEYS.ELDERS,d.elders||[]);save(KEYS.ASSESS,d.assessments||[]);save(KEYS.PLANS,d.carePlans||[]);save(KEYS.RISKS,d.risks||[]);save(KEYS.SERVICES,d.services||[]);save(KEYS.ULCERS,d.ulcers||[]);save(KEYS.MEDS,d.medications||[]);
+    reloadAll();refreshElderSelects();renderElderList();renderAssessList();renderRiskTable();renderReminders();renderServiceList();renderUlcerList();renderPlanList();renderMedList();
+    alert('备份已导入');
+  }catch(err){alert('导入失败：'+err.message);} ev.target.value=''; };
+  fr.readAsText(f);
+});
+
+init();
+
+})();
+</script>
+</body>
+</html>
