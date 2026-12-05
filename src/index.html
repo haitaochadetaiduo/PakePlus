@@ -184,16 +184,21 @@ body{background:#fff;padding:0;margin:0;font-size:13px}
 </div>
 <div class="form-row">
 <div class="form-group"><label>婚姻状况</label><select id="elderMarital"><option value="未婚">未婚</option><option value="已婚">已婚</option><option value="丧偶">丧偶</option><option value="离异">离异</option></select></div>
-<div class="form-group"><label>文化程度</label><select id="elderEducation"><option value="文盲/半文盲">文盲/半文盲</option><option value="小学">小学</option><option value="初中">初中</option><option value="高中/中专">高中/中专</option><option value="大专及以上">大专及以上</option></select></div>
+<div class="form-group"><label>文化程度</label><select id="elderEducation"><option value="文盲/半文盲">文盲/半文盲</option><option value="小学">小学</option><option value="初中">初中</option><option value="高中/中专">高中/中专</option><option value="大专">大专</option><option value="本科">本科</option><option value="硕士研究生">硕士研究生</option><option value="博士研究生">博士研究生</option></select></div>
 <div class="form-group" style="flex:2"><label>身份证号 / 健康档案号</label><input type="text" id="elderIdNo" placeholder="用于身份识别与档案唯一性"></div>
 </div>
 
 <div class="subhead">二、联系方式</div>
 <div class="form-row">
 <div class="form-group"><label>本人电话</label><input type="text" id="elderPhone" placeholder="如：138****0000"></div>
-<div class="form-group"><label>紧急联系人</label><input type="text" id="elderContact" placeholder="如：张小明"></div>
+<div class="form-group"><label>紧急联系人1</label><input type="text" id="elderContact" placeholder="如：张小明"></div>
 <div class="form-group"><label>与长者关系</label><input type="text" id="elderRelation" placeholder="如：儿子"></div>
-<div class="form-group"><label>紧急联系电话</label><input type="text" id="elderContactPhone" placeholder="如：139****8888"></div>
+<div class="form-group"><label>联系人1电话</label><input type="text" id="elderContactPhone" placeholder="如：139****8888"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>紧急联系人2</label><input type="text" id="elderContact2" placeholder="如：张小红（选填）"></div>
+<div class="form-group"><label>与长者关系</label><input type="text" id="elderRelation2" placeholder="如：女儿"></div>
+<div class="form-group"><label>联系人2电话</label><input type="text" id="elderContactPhone2" placeholder="如：137****6666"></div>
 </div>
 
 <div class="subhead">三、入住与照护信息</div>
@@ -674,7 +679,7 @@ function renderElderList(filter){
     var his = (e.historyTags&&e.historyTags.length?e.historyTags.join('、'):(e.historyText||''));
     his = his ? his.substring(0,16)+(his.length>16?'…':'') : '—';
     var alg = (e.allergyTags&&e.allergyTags.length?e.allergyTags.join('、'):(e.allergyText||'')) || '—';
-    html += '<tr><td><strong>'+(e.name||'—')+'</strong></td><td>'+(e.gender||'—')+'</td><td>'+(e.age||'—')+'</td><td>'+(e.room||'—')+'</td><td><span class="tag">'+(e.careLevel||'—')+'</span></td><td>'+his+'</td><td>'+alg+'</td><td><button class="btn btn-sm" data-act="edit" data-id="'+e.id+'">编辑</button> <button class="btn btn-sm btn-danger" data-act="del" data-id="'+e.id+'">删除</button></td></tr>';
+    html += '<tr><td><strong>'+(e.name||'—')+'</strong></td><td>'+(e.gender||'—')+'</td><td>'+(e.age||'—')+'</td><td>'+(e.room||'—')+'</td><td><span class="tag">'+(e.careLevel||'—')+'</span></td><td>'+his+'</td><td>'+alg+'</td><td><button class="btn btn-sm" data-act="view" data-id="'+e.id+'">查看</button> <button class="btn btn-sm" data-act="edit" data-id="'+e.id+'">编辑</button> <button class="btn btn-sm btn-danger" data-act="del" data-id="'+e.id+'">删除</button></td></tr>';
   });
   html+='</tbody></table>';
   box.innerHTML = html;
@@ -683,15 +688,61 @@ function renderElderList(filter){
 document.getElementById('elderListContainer').addEventListener('click', function(ev){
   var btn = ev.target.closest('button[data-act]'); if(!btn) return;
   var id = btn.getAttribute('data-id');
-  if(btn.getAttribute('data-act')==='edit') editElder(id); else delElder(id);
+  var _act=btn.getAttribute('data-act'); if(_act==='edit') editElder(id); else if(_act==='view') viewElder(id); else delElder(id);
 });
+
+function viewElder(id){
+  var e=findElder(id); if(!e){ alert('该档案已不存在'); return; }
+  function val(x){ x=(x==null?'':(''+x)).trim(); return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')||'—'; }
+  function row(k,v){ return '<tr><td style="padding:6px 10px;color:#a8301f;font-weight:600;white-space:nowrap;vertical-align:top;border-bottom:1px solid #f0e3d8;width:110px">'+k+'</td><td style="padding:6px 10px;border-bottom:1px solid #f0e3d8;line-height:1.7">'+v+'</td></tr>'; }
+  function sec(t){ return '<tr><td colspan="2" style="padding:9px 10px;background:#f7ece2;color:#a8301f;font-weight:700;border-bottom:1px solid #e6cdbd">'+t+'</td></tr>'; }
+  var his=(e.historyTags&&e.historyTags.length?e.historyTags.join('、'):e.historyText)||'';
+  var alg=(e.allergyTags&&e.allergyTags.length?e.allergyTags.join('、'):e.allergyText)||'';
+  var con='';
+  if(e.contact||e.relation||e.contactPhone){ con+='联系人1：'+val(e.contact)+'（'+val(e.relation)+'）'+(e.contactPhone?('，电话 '+val(e.contactPhone)):''); }
+  if(e.contact2||e.relation2||e.contactPhone2){ con+=(con?'<br>':'')+'联系人2：'+val(e.contact2)+'（'+val(e.relation2)+'）'+(e.contactPhone2?('，电话 '+val(e.contactPhone2)):''); }
+  if(!con) con='—';
+  var body='<table style="width:100%;border-collapse:collapse;font-size:14px">'
+    +sec('一、基本信息')
+    +row('姓名',val(e.name))+row('性别',val(e.gender))+row('年龄',val(e.age))+row('出生日期',val(e.birthday))
+    +row('民族',val(e.nation))+row('籍贯',val(e.native))+row('婚姻状况',val(e.marital))+row('文化程度',val(e.education))
+    +row('身份证/档案号',val(e.idNo))
+    +sec('二、联系方式')
+    +row('本人电话',val(e.phone))+row('紧急联系人',con)
+    +sec('三、入住与照护')
+    +row('入住日期',val(e.checkin))+row('护理等级',val(e.careLevel))+row('房间/床位',val(e.room))+row('医保/付费',val(e.payType))+row('责任护理员',val(e.nurse))
+    +sec('四、身体指标')
+    +row('身高/体重',(e.height?val(e.height)+' cm':'—')+' / '+(e.weight?val(e.weight)+' kg':'—'))
+    +row('视力/听力/牙齿',val(e.vision)+' / '+val(e.hearing)+' / '+val(e.teeth))
+    +row('小便控制',val(e.excretion))+row('大便控制',val(e.excretionBowel))
+    +sec('五、健康与病史')
+    +row('既往病史',val(his))+row('慢性病',val(e.chronic))+row('手术史',val(e.surgery))+row('当前用药',val(e.currentMed))+row('过敏史',val(alg))
+    +sec('六、生活照护')
+    +row('饮食类型',val(e.dietType))+row('吞咽',val(e.swallow))+row('特殊饮食',val(e.specialDiet))
+    +row('语言/认知',val(e.language)+' / '+val(e.cognition))+row('情绪',val(e.mood))+row('宗教信仰',val(e.religion))
+    +row('生活习惯',val(e.habit))+row('兴趣爱好',val(e.hobby))+row('吸烟饮酒',val(e.smokeDrink))
+    +sec('七、档案信息')
+    +row('创建时间',val((e.createdAt||'').replace('T',' ').substring(0,16)))+row('最近更新',val((e.updatedAt||'').replace('T',' ').substring(0,16)))
+    +'</table>';
+  var mask=document.createElement('div'); mask.id='elderViewMask';
+  mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  mask.innerHTML='<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35)">'
+    +'<div style="position:sticky;top:0;background:#fff;padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center">'
+    +'<b style="font-size:16px;color:#a8301f">📇 长者健康档案 · '+val(e.name)+'</b>'
+    +'<button class="btn btn-sm" id="elderViewClose">关闭</button></div>'
+    +'<div style="padding:12px 20px 24px">'+body+'</div></div>';
+  mask.addEventListener('click', function(ev){ if(ev.target===mask) mask.remove(); });
+  document.body.appendChild(mask);
+  document.getElementById('elderViewClose').addEventListener('click', function(){ mask.remove(); });
+}
 
 function editElder(id){
   var e = findElder(id); if(!e) return;
   function setv(k,v){ var el=document.getElementById(k); if(el) el.value=(v==null?'':v); }
   setv('elderName',e.name); setv('elderGender',e.gender||'女'); setv('elderAge',e.age); setv('elderBirthday',e.birthday);
-  setv('elderNation',e.nation); setv('elderNative',e.native); setv('elderMarital',e.marital||'未婚'); setv('elderEducation',e.education||'文盲/半文盲'); setv('elderIdNo',e.idNo);
+  setv('elderNation',e.nation); setv('elderNative',e.native); setv('elderMarital',e.marital||'未婚'); setv('elderEducation',(e.education==='大专及以上'?'大专':(e.education||'文盲/半文盲'))); setv('elderIdNo',e.idNo);
   setv('elderPhone',e.phone); setv('elderContact',e.contact); setv('elderRelation',e.relation); setv('elderContactPhone',e.contactPhone);
+  setv('elderContact2',e.contact2); setv('elderRelation2',e.relation2); setv('elderContactPhone2',e.contactPhone2);
   setv('elderCheckin',e.checkin); setv('elderCareLevel',e.careLevel||'自理'); setv('elderRoom',e.room); setv('elderPayType',e.payType||'自费'); setv('elderNurse',e.nurse);
   setv('elderHeight',e.height); setv('elderWeight',e.weight); calcBMI();
   setv('elderVision',e.vision||'正常'); setv('elderHearing',e.hearing||'正常'); setv('elderTeeth',e.teeth||'健全'); (function(){var o=e.excretion||'正常';var u,b;if(e.excretionBowel!=null){u=o||'正常';b=e.excretionBowel||'正常';}else{var m={'正常':['正常','正常'],'偶有失禁':['偶有小便失禁','正常'],'尿失禁':['频繁尿失禁','正常'],'留置导尿':['留置导尿','正常'],'便秘':['正常','便秘'],'造瘘':['正常','肠造瘘(人工肛门)']};if(m[o]){u=m[o][0];b=m[o][1];}else{u=o;b='正常';}}setv('elderExcretion',u);setv('elderExcretionBowel',b);})();
@@ -729,6 +780,7 @@ document.getElementById('saveElderBtn').addEventListener('click', function(){
     gender: gv('elderGender'), age: gv('elderAge'), birthday: gv('elderBirthday'),
     nation: gv('elderNation'), native: gv('elderNative'), marital: gv('elderMarital'), education: gv('elderEducation'), idNo: gv('elderIdNo'),
     phone: gv('elderPhone'), contact: gv('elderContact'), relation: gv('elderRelation'), contactPhone: gv('elderContactPhone'),
+    contact2: gv('elderContact2'), relation2: gv('elderRelation2'), contactPhone2: gv('elderContactPhone2'),
     checkin: gv('elderCheckin'), careLevel: gv('elderCareLevel'), room: gv('elderRoom'), payType: gv('elderPayType'), nurse: gv('elderNurse'),
     height: gv('elderHeight'), weight: gv('elderWeight'),
     vision: gv('elderVision'), hearing: gv('elderHearing'), teeth: gv('elderTeeth'), excretion: gv('elderExcretion'), excretionBowel: gv('elderExcretionBowel'),
@@ -755,7 +807,7 @@ document.getElementById('saveElderBtn').addEventListener('click', function(){
 });
 
 function clearElderForm(){
-  ['elderName','elderAge','elderBirthday','elderNation','elderNative','elderIdNo','elderPhone','elderContact','elderRelation','elderContactPhone','elderCheckin','elderRoom','elderNurse','elderHeight','elderWeight','elderHistory','elderChronic','elderSurgery','elderCurrentMed','elderAllergy','elderSpecialDiet','elderMood','elderReligion','elderHabit','elderHobby'].forEach(function(id){
+  ['elderName','elderAge','elderBirthday','elderNation','elderNative','elderIdNo','elderPhone','elderContact','elderRelation','elderContactPhone','elderContact2','elderRelation2','elderContactPhone2','elderCheckin','elderRoom','elderNurse','elderHeight','elderWeight','elderHistory','elderChronic','elderSurgery','elderCurrentMed','elderAllergy','elderSpecialDiet','elderMood','elderReligion','elderHabit','elderHobby'].forEach(function(id){
     var el=document.getElementById(id); if(el) el.value='';
   });
   [['elderGender','女'],['elderMarital','未婚'],['elderEducation','文盲/半文盲'],['elderCareLevel','自理'],['elderPayType','自费'],['elderVision','正常'],['elderHearing','正常'],['elderTeeth','健全'],['elderExcretion','正常'],['elderExcretionBowel','正常'],['elderDietType','普食'],['elderSwallow','正常'],['elderLanguage','普通话'],['elderCognition','清晰'],['elderSmokeDrink','无']].forEach(function(p){
@@ -1154,7 +1206,7 @@ function generatePlan(eid){
   /* 一、基本信息与照护等级 */
   var info = '<ul>'+
     li('<strong>'+e.name+'</strong>，'+(e.gender||'—')+'，'+(e.age||'—')+'岁 ｜ 房间：'+(e.room||'—')+' ｜ 入住：'+(e.checkin||'—')+' ｜ 责任护理员：'+(e.nurse||'待定')+' ｜ 付费：'+(e.payType||'—'))+
-    li('紧急联系人：'+(e.contact||'—')+'（'+(e.relation||'—')+'）'+(e.contactPhone?('，电话 '+e.contactPhone):'')+((e.phone||e.phone)?(' ｜ 长者本人电话：'+(e.phone||'—')):''))+
+    li('紧急联系人：'+(e.contact||'—')+'（'+(e.relation||'—')+'）'+(e.contactPhone?('，电话 '+e.contactPhone):'')+(e.contact2||e.relation2||e.contactPhone2?('；联系人2：'+(e.contact2||'—')+'（'+(e.relation2||'—')+'）'+(e.contactPhone2?('，电话 '+e.contactPhone2):'')):'')+((e.phone||e.phone)?(' ｜ 长者本人电话：'+(e.phone||'—')):''))+
     li('能力判定：'+LN[lv]+(levelRaw?('（'+levelRaw+'）'):'')+ '，对应照护级别 <strong>'+NL[lv]+'</strong>，'+PT[lv]+'；生活照护总原则：'+AS[lv]+'。')+
     li('主要健康背景：'+history+'。')+
     '</ul>';
@@ -1804,13 +1856,7 @@ function clearMedForm(){
   document.getElementById('medSelf').value='机构供药';
 }
 
-document.getElementById('printMedCardBtn').addEventListener('click', function(){
-  var eid = document.getElementById('medElderSelect').value;
-  if(!eid){ var fs0=document.getElementById('medListFilter'); if(fs0) eid=fs0.value; }
-  if(!eid){ alert('请先在上方选择要打印用药清单的长者'); return; }
-  var e = findElder(eid);
-  var list = meds.filter(function(m){ return m.elderId===eid; });
-  if(!list.length){ alert('该长者暂无用药记录'); return; }
+function buildMedListHtml(e, list){
   var todayMs = Date.now();
   var rows='';
   list.forEach(function(m){
@@ -1821,34 +1867,69 @@ document.getElementById('printMedCardBtn').addEventListener('click', function(){
     rows += '<tr><td>'+m.name+'</td><td>'+(m.route||'口服')+'</td><td>'+(m.freq||'—')+'</td><td>'+(m.spec||'—')+'</td><td>'+(m.dose||'—')+'</td><td>'+tArr.join('、')+'</td><td>'+(m.selfDrug||'机构供药')+'</td><td>'+(m.expiry||'—')+'</td><td>'+(m.remaining||'—')+'</td><td>'+warn+'</td></tr>';
   });
   var heads=['药品','途径','频次','规格','单次剂量','服用时间','来源','有效期','剩余','预警'];
-  var html='<div style="padding:20px"><h2 style="text-align:center;color:#a8301f">用药清单 · '+(e?e.name:'')+'</h2>'+
-    '<p style="text-align:center;color:#9a7464">房间：'+(e?e.room:'—')+'　共 '+list.length+' 种药　打印日期：'+today()+'</p>'+
+  return '<h2 style="text-align:center;color:#a8301f;margin:6px 0 10px">用药清单 · '+(e?e.name:'')+'</h2>'+
+    '<p style="text-align:center;color:#9a7464;margin:0 0 12px">房间：'+(e?e.room:'—')+'　共 '+list.length+' 种药　打印日期：'+today()+'</p>'+
     '<table style="width:100%;border-collapse:collapse;font-size:13px">'+
     '<thead><tr>'+heads.map(function(h){return '<th style="border:1px solid #a8301f;background:#f7e7da;padding:6px">'+h+'</th>';}).join('')+'</tr></thead>'+
     '<tbody>'+rows+'</tbody></table>'+
-    '<p style="color:#c0392b;font-size:12px;margin-top:14px">注：本清单仅供照护参考，具体用药以医嘱及药品说明书为准，须三查七对后执行。</p>'+
-    '</div>';
-  var _w = window.open('', '_blank');
-  if(_w && _w.document){
-    _w.document.write('<html><head><title>用药清单 · '+(e?e.name:'')+'</title><style>body{font-family:微软雅黑;padding:20px}table{page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #94a3b8;padding:6px;text-align:center}'+
-      '@media print{thead{display:table-header-group}}</style></head><body>'+html+'</body></html>');
-    _w.document.close();
-    _w.focus();
-    setTimeout(function(){ try{ _w.print(); }catch(err){} }, 300);
-  } else {
-    var _if = document.createElement('iframe');
-    _if.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-    document.body.appendChild(_if);
-    var _d = _if.contentWindow.document;
-    _d.open();
-    _d.write('<html><head><title>用药清单 · '+(e?e.name:'')+'</title><style>body{font-family:微软雅黑;padding:20px}table{page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #94a3b8;padding:6px;text-align:center}'+
-      '@media print{thead{display:table-header-group}}</style></head><body>'+html+'</body></html>');
-    _d.close();
-    setTimeout(function(){
-      try{ _if.contentWindow.focus(); _if.contentWindow.print(); }catch(err){}
-      setTimeout(function(){ try{ if(_if && _if.parentNode) document.body.removeChild(_if); }catch(e2){} }, 4000);
-    }, 300);
-  }
+    '<p style="color:#c0392b;font-size:12px;margin-top:14px">注：本清单仅供照护参考，具体用药以医嘱及药品说明书为准，须三查七对后执行。</p>';
+}
+function sendMedListPrint(e, htmlBody){
+  var docInner='<html><head><meta charset="utf-8"><title>用药清单 · '+(e?e.name:'')+'</title><style>body{font-family:微软雅黑,Arial;padding:20px}table{page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #94a3b8;padding:6px;text-align:center}'+
+    '@media print{thead{display:table-header-group}}</style></head><body>'+htmlBody+'</body></html>';
+  var printed=false;
+  // 通道1：隐藏 iframe 打印（浏览器/多数 webview 有效）
+  try{
+    var ifr=document.createElement('iframe');
+    ifr.setAttribute('aria-hidden','true');
+    ifr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;';
+    document.body.appendChild(ifr);
+    var idoc=ifr.contentWindow.document; idoc.open(); idoc.write(docInner); idoc.close();
+    if(ifr.contentWindow){ try{ ifr.contentWindow.focus(); }catch(f0){} ifr.contentWindow.print(); printed=true; }
+    setTimeout(function(){ try{ if(ifr && ifr.parentNode) document.body.removeChild(ifr); }catch(rm){} }, 8000);
+  }catch(e1){ printed=false; }
+  // 通道2：HBuilderX/5+ 原生打印（打包 App 环境，存在则调用）
+  try{
+    if(window.plus && plus.print && typeof plus.print.createWebviewPrint==='function'){
+      var pv=plus.print.createWebviewPrint(plus.webview.currentWebview(), {modes:['system']});
+      if(pv && typeof pv.start==='function'){ pv.start(); printed=true; }
+    }
+  }catch(e2){}
+  return printed;
+}
+document.getElementById('printMedCardBtn').addEventListener('click', function(){
+  var eid = document.getElementById('medElderSelect').value;
+  if(!eid){ var fs0=document.getElementById('medListFilter'); if(fs0) eid=fs0.value; }
+  if(!eid){ alert('请先在上方选择要打印用药清单的长者'); return; }
+  var e = findElder(eid);
+  var list = meds.filter(function(m){ return m.elderId===eid; });
+  if(!list.length){ alert('该长者暂无用药记录'); return; }
+  var bodyHtml = buildMedListHtml(e, list);
+  // 关键修复：不再依赖被 App 拦截的新窗口，改为在当前页直接弹出清单预览层，任何环境都能看见清单
+  var old=document.getElementById('medPrintMask'); if(old && old.parentNode) old.parentNode.removeChild(old);
+  var mask=document.createElement('div'); mask.id='medPrintMask';
+  mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(60,20,12,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+  var box=document.createElement('div');
+  box.style.cssText='background:#fff;max-width:980px;width:100%;max-height:90vh;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.4)';
+  box.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#a8301f;color:#fff;flex:none">'+
+      '<b style="flex:1;font-size:16px">用药清单预览</b>'+
+      '<button id="medPrintGo" style="background:#fff;color:#a8301f;border:0;border-radius:6px;padding:8px 16px;font-size:14px;font-weight:bold;cursor:pointer">发送打印</button>'+
+      '<button id="medPrintClose" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:8px 16px;font-size:14px;cursor:pointer">关闭</button>'+
+    '</div>'+
+    '<div style="overflow:auto;padding:16px;flex:1">'+bodyHtml+'</div>'+
+    '<div id="medPrintTip" style="padding:8px 16px;background:#fff6f0;color:#a8301f;font-size:12px;flex:none;display:none">当前设备/环境未能调起打印框。清单已在上方完整显示，可点右上角菜单用系统"打印/分享"，或在电脑浏览器打开本文件后点"发送打印"。</div>';
+  mask.appendChild(box);
+  document.body.appendChild(mask);
+  function closeMask(){ if(mask.parentNode) mask.parentNode.removeChild(mask); document.removeEventListener('keydown', onKey); }
+  function onKey(ev){ if(ev.key==='Escape') closeMask(); }
+  document.addEventListener('keydown', onKey);
+  mask.addEventListener('click', function(ev){ if(ev.target===mask) closeMask(); });
+  document.getElementById('medPrintClose').addEventListener('click', closeMask);
+  document.getElementById('medPrintGo').addEventListener('click', function(){
+    var ok = sendMedListPrint(e, bodyHtml);
+    var tip=document.getElementById('medPrintTip');
+    if(!ok && tip) tip.style.display='block';
+  });
 });
 
 function renderMedList(){
@@ -1964,8 +2045,87 @@ function init(){
 /* ==================== 数据备份 / 导入 ==================== */
 document.getElementById('exportDataBtn').addEventListener('click', function(){
   var dump={exportedAt:new Date().toISOString(),elders:elders,assessments:assessments,carePlans:load(KEYS.PLANS),risks:risks,services:services,ulcers:ulcers,medications:meds};
-  var blob=new Blob([JSON.stringify(dump)],{type:'application/json'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='养老助手备份_'+today()+'.json'; a.click(); URL.revokeObjectURL(a.href);
+  var jsonStr=JSON.stringify(dump);
+  var fname='养老助手备份_'+today()+'.json';
+  var ua=navigator.userAgent||'';
+  var isWebview=/wry|tauri|pake|wkwebview|androidwebview|\bwebview\b/i.test(ua) || !!window.__TAURI__ || !!(window.webkit&&window.webkit.messageHandlers);
+
+  function tryDownload(){
+    var ok=true;
+    try{
+      var blob=new Blob([jsonStr],{type:'application/json'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=fname; a.style.display='none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode)a.parentNode.removeChild(a); try{URL.revokeObjectURL(a.href);}catch(e){} },1200);
+    }catch(err){ ok=false; }
+    try{
+      var a2=document.createElement('a');
+      a2.href='data:application/json;charset=utf-8,'+encodeURIComponent(jsonStr);
+      a2.download=fname; a2.style.display='none';
+      document.body.appendChild(a2); a2.click();
+      setTimeout(function(){ if(a2.parentNode)a2.parentNode.removeChild(a2); },1200);
+    }catch(err){ ok=false; }
+    return ok;
+  }
+
+  function copyAll(tipEl){
+    function afterCopy(succ){
+      if(tipEl){
+        tipEl.style.display='block';
+        tipEl.textContent = succ
+          ? '全部数据已复制到剪贴板。请打开记事本/文本编辑器粘贴，另存为 '+fname+'；之后用「导入备份」选这个文件即可还原。'
+          : '自动复制未成功。请在下方文本框内长按或右键全选（Ctrl+A），再复制（Ctrl+C），粘贴到记事本另存为 '+fname+'。';
+      }
+    }
+    function fallback(){
+      var done=false;
+      try{
+        var ta=document.getElementById('bkpDataTa');
+        if(ta){ ta.focus(); ta.select(); try{ta.setSelectionRange(0,jsonStr.length);}catch(e){}
+          try{done=document.execCommand('copy');}catch(e){done=false;} }
+      }catch(e){ done=false; }
+      afterCopy(done);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(jsonStr).then(function(){ afterCopy(true); }, function(){ fallback(); });
+    } else { fallback(); }
+  }
+
+  var old=document.getElementById('bkpMask'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var mask=document.createElement('div'); mask.id='bkpMask';
+  mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(60,20,12,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+  var box=document.createElement('div');
+  box.style.cssText='background:#fff;max-width:860px;width:100%;max-height:90vh;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.4)';
+  box.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#a8301f;color:#fff;flex:none">'+
+      '<b style="flex:1;font-size:16px">导出备份</b>'+
+      '<button id="bkpDl" style="background:#fff;color:#a8301f;border:0;border-radius:6px;padding:8px 14px;font-size:14px;font-weight:bold;cursor:pointer">下载文件</button>'+
+      '<button id="bkpCopy" style="background:rgba(255,255,255,.92);color:#a8301f;border:0;border-radius:6px;padding:8px 14px;font-size:14px;font-weight:bold;cursor:pointer">复制全部</button>'+
+      '<button id="bkpClose" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer">关闭</button>'+
+    '</div>'+
+    '<div style="padding:10px 16px 0;color:#6b3b2c;font-size:13px;line-height:1.6;flex:none">共 '+dump.elders.length+' 位长者 · '+dump.assessments.length+' 条评估 · '+(dump.carePlans?dump.carePlans.length:0)+' 份方案 · '+dump.services.length+' 条服务 · '+dump.ulcers.length+' 条压疮 · '+dump.medications.length+' 种用药。文件名：'+fname+'</div>'+
+    '<textarea id="bkpDataTa" readonly spellcheck="false" style="flex:1;margin:10px 16px;padding:10px;border:1px solid #e7cdbd;border-radius:8px;background:#fffaf6;color:#4a2418;font-size:12px;font-family:monospace;line-height:1.5;box-sizing:border-box;resize:none">'+jsonStr.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>'+
+    '<div id="bkpTip" style="padding:10px 16px;background:#fff6f0;color:#a8301f;font-size:12px;line-height:1.6;flex:none;display:none"></div>';
+  mask.appendChild(box);
+  document.body.appendChild(mask);
+  var tipEl=document.getElementById('bkpTip');
+  function closeMask(){ if(mask.parentNode) mask.parentNode.removeChild(mask); document.removeEventListener('keydown',onKey); }
+  function onKey(ev){ if(ev.key==='Escape') closeMask(); }
+  document.addEventListener('keydown', onKey);
+  mask.addEventListener('click', function(ev){ if(ev.target===mask) closeMask(); });
+  document.getElementById('bkpClose').addEventListener('click', closeMask);
+  document.getElementById('bkpDl').addEventListener('click', function(){
+    tryDownload();
+    tipEl.style.display='block';
+    if(isWebview){
+      tipEl.textContent='当前是打包 App 环境。若点"下载文件"后系统没有保存任何文件，请点「复制全部」，或全选下方文本框内容复制，粘贴到记事本另存为 '+fname+'；之后用「导入备份」选该文件即可还原。';
+    }else{
+      tipEl.textContent='已发起下载。如果浏览器没有弹出下载或文件未保存，请点「复制全部」，再粘贴到记事本另存为 '+fname+'。';
+    }
+  });
+  document.getElementById('bkpCopy').addEventListener('click', function(){ copyAll(tipEl); });
+
+  tryDownload();
 });
 document.getElementById('importDataBtn').addEventListener('click', function(){ document.getElementById('importDataFile').click(); });
 document.getElementById('importDataFile').addEventListener('change', function(ev){
