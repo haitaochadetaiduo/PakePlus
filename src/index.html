@@ -478,6 +478,7 @@
                 <div class="calc-tab" data-calc="caprini" onclick="calcSwitch(this)">🩸 DVT血栓</div>
                 <div class="calc-tab" data-calc="urine" onclick="calcSwitch(this)">💧 尿量评估</div>
                 <div class="calc-tab" data-calc="syringe" onclick="calcSwitch(this)">📐 注射器选型</div>
+                <div class="calc-tab" data-calc="expiry" onclick="calcSwitch(this)">⏰ 效期推算</div>
             </div>
             <div class="calc-panel" id="calc_fluid">
                 <div class="calc-card">
@@ -881,6 +882,81 @@
                     <div class="calc-result" id="sy_res" style="margin-top:14px">输入所需体积后点"推荐规格"</div>
                     <button class="btn-back copy-mini" style="margin-top:8px" onclick="copyCalc('sy_res','已复制选型建议')">📋 复制结果</button>
                     <div class="calc-tip">一般选量程略大于所需体积、且抽量尽量落在量程的 1/3 以上以保证精度。胰岛素必须使用胰岛素专用注射器(U-100/U-40)按单位刻度抽取，绝不可用普通注射器替代，型号务必匹配。</div>
+                </div>
+            </div>
+            <!-- 效期推算（仅新增，不影响原有模块）-->
+            <div class="calc-panel" id="calc_expiry">
+                <div class="calc-card">
+                    <div class="section-title" style="margin-top:0;font-size:14px">开封 / 启用效期倒计时</div>
+                    <div class="calc-tip" style="margin:0 0 10px">选择物品或手动输入开封时间与有效期，自动推算到期时间与剩余时间，并按红/橙/绿预警。数据仅在本机计算。</div>
+                    <div class="calc-row">
+                        <div class="form-group" style="flex:2;min-width:220px"><label>选择物品（可下拉选，也可直接输入自定义名称）</label>
+                            <input class="form-control" id="exp_item" list="exp_item_list" autocomplete="off" placeholder="下拉选预设物品；也可直接键入任意自定义名称" onchange="expPick()" oninput="expPick()"><datalist id="exp_item_list"></datalist>
+                        </div>
+                        <div class="form-group"><label>开封 / 启用时间</label>
+                            <input class="form-control" id="exp_open" type="datetime-local" onchange="expCountdown()">
+                        </div>
+                        <div class="form-group"><label>有效期时长</label>
+                            <div style="display:flex;gap:6px">
+                                <input class="form-control" id="exp_life" type="number" min="0" step="any" placeholder="如 7" oninput="expCountdown()" style="flex:1">
+                                <select class="form-control" id="exp_unit" onchange="expCountdown()" style="width:88px"><option value="h">小时</option><option value="d">天</option><option value="w">周</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calc-result" id="exp_cd_res" style="margin-top:6px">选择物品或输入开封时间后自动计算</div>
+                    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn-primary" onclick="expCountdown(true)">计算并刷新剩余时间</button>
+                        <button class="btn-back copy-mini" onclick="copyCalc('exp_cd_res','已复制效期结果')">复制结果</button>
+                    </div>
+                </div>
+
+                <div class="calc-card">
+                    <div class="section-title" style="margin-top:0;font-size:14px">两个日期相隔天数</div>
+                    <div class="calc-row">
+                        <div class="form-group"><label>开始日期</label><input class="form-control" id="exp_d1" type="date" onchange="expDiff()"></div>
+                        <div class="form-group"><label>结束日期</label><input class="form-control" id="exp_d2" type="date" onchange="expDiff()"></div>
+                    </div>
+                    <div class="calc-result" id="exp_diff_res" style="margin-top:10px">选择两个日期后自动计算</div>
+                </div>
+
+                <div class="calc-card">
+                    <div class="section-title" style="margin-top:0;font-size:14px">日期推算（往后 / 往前）</div>
+                    <div class="calc-row">
+                        <div class="form-group"><label>基准日期</label><input class="form-control" id="exp_base" type="date" onchange="expShift()"></div>
+                        <div class="form-group"><label>相隔天数（负数为往前推，如 -6）</label><input class="form-control" id="exp_days" type="number" step="1" placeholder="如 30 或 -6" oninput="expShift()"></div>
+                    </div>
+                    <div class="calc-result" id="exp_shift_res" style="margin-top:10px">输入基准日期与天数后自动计算</div>
+                </div>
+
+                <div class="calc-card">
+                    <div class="section-title" style="margin-top:0;font-size:14px">附：院感与胰岛素开封效期参考</div>
+                    <div style="overflow:auto;border:1px solid #e6ebf2;border-radius:10px;margin-bottom:12px">
+                        <table class="rd-table" style="min-width:520px">
+                            <thead><tr><th style="text-align:left">医院消毒 / 无菌物品</th><th>规格</th><th>开封后效期</th></tr></thead>
+                            <tbody>
+                                <tr><td class="rd-name">抽出的药液、配好的静脉输注用无菌液体</td><td>—</td><td>≤2小时</td></tr>
+                                <tr><td class="rd-name">启封抽吸的各种溶媒</td><td>—</td><td>≤24小时</td></tr>
+                                <tr><td class="rd-name">无菌棉球 / 纱布（灭菌包装一经打开）</td><td>—</td><td>≤24小时</td></tr>
+                                <tr><td class="rd-name">干罐储存无菌持物钳</td><td>—</td><td>≤4小时</td></tr>
+                                <tr><td class="rd-name">碘伏消毒液</td><td>0.5% 60ml/瓶</td><td>≤7天</td></tr>
+                                <tr><td class="rd-name">过氧化氢溶液</td><td>3% 100ml/瓶</td><td>≤7天</td></tr>
+                                <tr><td class="rd-name">酒精</td><td>75% 100ml/瓶</td><td>≤7天</td></tr>
+                                <tr><td class="rd-name">安尔碘皮肤消毒剂</td><td>40ml/瓶</td><td>≤7天</td></tr>
+                                <tr><td class="rd-name">碘伏消毒液</td><td>0.5% 500ml/瓶</td><td>≤30天</td></tr>
+                                <tr><td class="rd-name">酒精</td><td>75% 500ml/瓶</td><td>≤30天</td></tr>
+                                <tr><td class="rd-name">碘酊</td><td>2% 500ml/瓶</td><td>≤30天</td></tr>
+                                <tr><td class="rd-name">2%葡萄糖酸氯己定醇消毒液</td><td>500ml/瓶</td><td>≤30天</td></tr>
+                                <tr><td class="rd-name">健之素消毒泡腾片（现用现配，配后测浓度）</td><td>—</td><td>≤24小时（配制后）</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="overflow:auto;border:1px solid #e6ebf2;border-radius:10px">
+                        <table class="rd-table" style="min-width:520px">
+                            <thead><tr><th style="text-align:left">胰岛素名称</th><th>规格</th><th>开启后效期</th></tr></thead>
+                            <tbody id="exp_ins_tb"></tbody>
+                        </table>
+                    </div>
+                    <div class="calc-tip" style="margin-top:10px">以上效期为常见院内管理参考值（★ 标注者需参照说明书 / 本院规定，多为室温启用后效期，冷藏条件另有要求）；实际执行须以本院院感制度、产品说明书与医嘱为准，本工具仅供推算辅助。</div>
                 </div>
             </div>
         </div>
@@ -2970,6 +3046,114 @@
             if(fired){ saveAlarms(); renderAlarms(); showAlarmFired(fired, fireLabel); }
         }
 
+        // ================= 效期推算计算器（仅新增，不影响任何原有功能）=================
+        const EXP_ITEMS = [
+            {name:"抽出的药液 / 配好的无菌输注液", v:2, u:"h"},
+            {name:"启封抽吸的各种溶媒", v:24, u:"h"},
+            {name:"无菌棉球 / 纱布（包装打开后）", v:24, u:"h"},
+            {name:"干罐储存无菌持物钳", v:4, u:"h"},
+            {name:"碘伏消毒液 0.5% 60ml", v:7, u:"d"},
+            {name:"过氧化氢溶液 3% 100ml", v:7, u:"d"},
+            {name:"酒精 75% 100ml", v:7, u:"d"},
+            {name:"安尔碘皮肤消毒剂 40ml", v:7, u:"d"},
+            {name:"碘伏消毒液 0.5% 500ml", v:30, u:"d"},
+            {name:"酒精 75% 500ml", v:30, u:"d"},
+            {name:"碘酊 2% 500ml", v:30, u:"d"},
+            {name:"2%葡萄糖酸氯己定醇消毒液 500ml", v:30, u:"d"},
+            {name:"健之素消毒泡腾片（配制后）", v:24, u:"h"},
+            {name:"— 胰岛素 —", sep:true},
+            {name:"普通胰岛素注射液", spec:"瓶装 400IU/10ml（U-40）", v:4, u:"w"},
+            {name:"诺和灵R笔芯", spec:"笔芯 3ml:300IU（U-100）", v:6, u:"w"},
+            {name:"诺和灵R注射液", spec:"瓶装 400IU/10ml（U-40）", v:6, u:"w"},
+            {name:"诺和灵30R笔芯", spec:"笔芯 3ml:300IU（U-100）", v:6, u:"w"},
+            {name:"诺和灵30R注射液", spec:"瓶装 400IU/10ml（U-40）", v:6, u:"w"},
+            {name:"诺和灵N笔芯", spec:"笔芯 3ml:300IU（U-100）", v:6, u:"w"},
+            {name:"诺和灵N注射液", spec:"瓶装 400IU/10ml（U-40）", v:6, u:"w"},
+            {name:"诺和灵50R笔芯", spec:"笔芯 3ml:300IU（U-100）", v:6, u:"w"},
+            {name:"优泌林笔芯（常规型）", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"优泌林R笔芯", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"优泌林N笔芯", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"优泌林70/30笔芯", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"诺和锐笔芯（门冬）", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"诺和锐30（门冬30）笔芯", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"甘精胰岛素", spec:"笔芯 3ml:300IU（U-100，来得时）", v:4, u:"w"},
+            {name:"地特胰岛素", spec:"笔芯 3ml:300IU（U-100，诺和平）", v:6, u:"w"},
+            {name:"优泌乐笔芯", spec:"笔芯 3ml:300IU（U-100，赖脯）", v:4, u:"w"},
+            {name:"优泌乐25R笔芯", spec:"笔芯 3ml:300IU（U-100，赖脯25）", v:4, u:"w"},
+            {name:"优泌乐50R笔芯", spec:"笔芯 3ml:300IU（U-100，赖脯50）", v:4, u:"w"},
+            {name:"诺和灵50R注射液", spec:"瓶装 400IU/10ml（U-40）", v:6, u:"w"},
+            {name:"优泌林R注射液（常规型）", spec:"瓶装 1000IU/10ml（U-100）", v:4, u:"w"},
+            {name:"优泌林N注射液（中效）", spec:"瓶装 1000IU/10ml（U-100）", v:4, u:"w"},
+            {name:"优泌林70/30注射液", spec:"瓶装 1000IU/10ml（U-100）", v:4, u:"w"},
+            {name:"赖脯胰岛素（优泌乐）瓶装", spec:"瓶装 1000IU/10ml（U-100）", v:4, u:"w"},
+            {name:"门冬胰岛素（诺和锐）特充", spec:"特充 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"德谷胰岛素（诺和达）", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"},
+            {name:"德谷门冬双胰岛素（诺和佳）", spec:"笔芯 3ml:300IU（U-100）", v:4, u:"w"}
+        ];
+        function expInitItems(){
+            const dl=document.getElementById('exp_item_list'); if(!dl) return;
+            let opt='';
+            EXP_ITEMS.forEach((it)=>{ if(!it.sep){ opt+='<option value="'+escN(it.name)+'" label="'+escN((it.spec||'')+'  效期'+it.v+(it.u==='h'?'小时':it.u==='d'?'天':'周'))+'"></option>'; } });
+            dl.innerHTML=opt;
+            const tb=document.getElementById('exp_ins_tb');
+            if(tb){ const uMap={h:'小时',d:'天',w:'周'};
+                const sidx=EXP_ITEMS.findIndex(x=>x.sep && /胰岛素/.test(x.name));
+                const insArr=(sidx>=0)? EXP_ITEMS.slice(sidx+1).filter(x=>!x.sep) : EXP_ITEMS.filter(x=>!x.sep && /胰岛素|注射液|笔芯|特充|门冬|甘精|地特|德谷|诺和|优泌|赖脯/.test(x.name));
+                tb.innerHTML=insArr.map(x=>'<tr><td class="rd-name">'+escN(x.name)+'</td><td>'+escN(x.spec||'—')+'</td><td>'+x.v+uMap[x.u]+'</td></tr>').join('');
+            }
+        }
+        function expPick(){
+            const sel=document.getElementById('exp_item'); const nm=(sel.value||'').trim();
+            if(nm===""){ document.getElementById('exp_life').value=''; return; }
+            const it=EXP_ITEMS.filter(x=>!x.sep).find(x=>x.name===nm);
+            if(it){ document.getElementById('exp_life').value=it.v; document.getElementById('exp_unit').value=it.u; }
+            const openEl=document.getElementById('exp_open');
+            if(openEl && !openEl.value){ expNowToLocal(openEl); }
+            expCountdown(true);
+        }
+        function expNowToLocal(el){ const d=new Date(); const p=n=>('0'+n).slice(-2); el.value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+        function expFmt(d){ const p=n=>('0'+n).slice(-2); const wk=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+'（'+wk+'）'; }
+        function expCountdown(recompute){
+            const openEl=document.getElementById('exp_open'), lifeEl=document.getElementById('exp_life'), unitEl=document.getElementById('exp_unit'), res=document.getElementById('exp_cd_res');
+            if(!res) return;
+            if(!openEl.value){ res.innerHTML='请选择开封 / 启用时间'; return; }
+            const life=parseFloat(lifeEl.value); if(isNaN(life)){ res.innerHTML='请输入有效期时长'; return; }
+            const open=new Date(openEl.value); if(isNaN(open.getTime())){ res.innerHTML='开封时间无效'; return; }
+            const unit=unitEl.value; const ms=life*(unit==='h'?3600000:unit==='d'?86400000:604800000);
+            const due=new Date(open.getTime()+ms);
+            const now=new Date(); const rem=due-now;
+            let statusHtml, color;
+            if(rem<=0){ color='#dc2626'; statusHtml='<span style="color:#fff;background:#dc2626;padding:2px 10px;border-radius:12px;font-weight:700">已过期</span>'; }
+            else if(rem<=86400000){ color='#ea580c'; statusHtml='<span style="color:#fff;background:#ea580c;padding:2px 10px;border-radius:12px;font-weight:700">24小时内到期</span>'; }
+            else { color='#16a34a'; statusHtml='<span style="color:#fff;background:#16a34a;padding:2px 10px;border-radius:12px;font-weight:700">有效期内</span>'; }
+            let remTxt;
+            if(rem<=0){ const over=-rem; const od=Math.floor(over/86400000), oh=Math.floor((over%86400000)/3600000); remTxt='<b style="color:#dc2626">已过期 '+(od>0?od+'天':'')+((od>0||oh>0)?oh+'小时':Math.floor(over/60000)+'分钟')+'</b>'; }
+            else { const rd=Math.floor(rem/86400000), rh=Math.floor((rem%86400000)/3600000), rm=Math.floor((rem%3600000)/60000); remTxt='<b style="color:'+color+'">剩余 '+(rd>0?rd+'天':'')+(rh>0?rh+'小时':'')+(rd===0&&rh===0?rm+'分钟':'')+'</b>'; }
+            res.innerHTML='开封：<b>'+expFmt(open)+'</b><br>到期：<b style="color:'+color+'">'+expFmt(due)+'</b> ｜ '+statusHtml+'<br>'+remTxt+(recompute?' <span style="color:#94a3b8;font-size:12px">（更新于 '+new Date().toLocaleTimeString('zh-CN')+'）</span>':'');
+        }
+        function expDiff(){
+            const a=document.getElementById('exp_d1').value, b=document.getElementById('exp_d2').value, res=document.getElementById('exp_diff_res');
+            if(!res) return;
+            if(!a||!b){ res.innerHTML='请选择两个日期'; return; }
+            const d1=new Date(a+'T00:00:00'), d2=new Date(b+'T00:00:00');
+            const days=Math.round((d2-d1)/86400000);
+            const absd=Math.abs(days);
+            const wk=['周日','周一','周二','周三','周四','周五','周六'];
+            let line='两个日期相隔 <b style="color:#1d4ed8;font-size:16px">'+absd+'</b> 天（'+(days>=0?'结束晚于开始':'结束早于开始')+'）';
+            if(absd>=7) line+=' ≈ '+(absd/7).toFixed(1)+' 周';
+            res.innerHTML=line+'<br><span style="color:#64748b;font-size:12.5px">'+a+'（'+wk[d1.getDay()]+'）→ '+b+'（'+wk[d2.getDay()]+'）</span>';
+        }
+        function expShift(){
+            const base=document.getElementById('exp_base').value, dv=document.getElementById('exp_days').value, res=document.getElementById('exp_shift_res');
+            if(!res) return;
+            if(!base){ res.innerHTML='请输入基准日期'; return; }
+            const n=parseInt(dv); if(isNaN(n)){ res.innerHTML='请输入相隔天数（可为负数）'; return; }
+            const d0=new Date(base+'T00:00:00'); const d1=new Date(d0.getTime()+n*86400000);
+            const p=x=>('0'+x).slice(-2); const wk=['周日','周一','周二','周三','周四','周五','周六'];
+            const target=d1.getFullYear()+'-'+p(d1.getMonth()+1)+'-'+p(d1.getDate());
+            res.innerHTML='<b>'+base+'</b> '+(n>=0?'往后':'往前')+' <b>'+Math.abs(n)+'</b> 天 → <b style="color:#1d4ed8;font-size:16px">'+target+'</b>（'+wk[d1.getDay()]+'）';
+        }
+
         function copyCalc(id,msg){ const el=document.getElementById(id); if(el) copyText(el.textContent, msg||'已复制'); }
 
         // ================= 护理评估量表 / 实用计算 =================
@@ -3532,6 +3716,7 @@
         startReminderScheduler();
 
         init();
+        expInitItems();
     </script>
 </body>
 </html>
