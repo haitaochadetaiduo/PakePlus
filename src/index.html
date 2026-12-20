@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海工管理助手</title>
+<style>
+  :root{--brand:#ffb703;--brand-d:#e59400;--brand-l:#fff4cc;--ink:#1a1814;--sub:#8a7d6b;--line:#e6dfd2;--bg:#f4efe6;--card:#fffdf9;--ok:#1b9e5a;--warn:#d98600;--bad:#c43a2a;--side:#141414;--side2:#262626;--hazard:repeating-linear-gradient(45deg,#ffb703 0 12px,#141414 12px 24px);--radius:12px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);background-image:radial-gradient(circle at 1px 1px, rgba(60,40,10,.035) 1px, transparent 0);background-size:22px 22px;color:var(--ink);font-size:15px;line-height:1.6}
+  .app{display:flex;min-height:100vh}
+  .side{width:232px;flex:none;background:linear-gradient(180deg,#141414 0%, #0f0f0f 100%);color:#d4d4d4;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;border-right:3px solid var(--brand)}
+  .side .logo{padding:22px 22px 16px;font-size:20px;font-weight:800;color:var(--brand);border-bottom:2px solid var(--brand);letter-spacing:.5px;position:relative;overflow:hidden}.side .logo::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--hazard)}.side .logo .brand-dot{display:inline-block;width:11px;height:11px;background:var(--brand);border-radius:2px;margin-right:8px;box-shadow:0 0 0 3px rgba(255,183,3,.25)}
+  .side .logo small{display:block;font-size:10.5px;font-weight:700;color:#8a7d6b;margin-top:4px;letter-spacing:1.5px;text-transform:uppercase}
+  .side nav{padding:12px 10px;overflow:auto;flex:1}
+  .side nav .grp{font-size:11px;color:var(--brand);opacity:.75;padding:12px 14px 4px;letter-spacing:.8px;font-weight:700}
+  .side nav button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;color:#d4d4d4;text-align:left;padding:10px 14px;border-radius:9px;font-size:14.5px;cursor:pointer;transition:.15s;font-weight:500}
+  .side nav button .ic{font-size:16px;width:22px;text-align:center;color:var(--brand);opacity:.85}
+  .side nav button:hover{background:var(--side2);color:var(--brand)}
+  .side nav button.active{background:var(--brand);color:#1a1814;box-shadow:0 6px 18px rgba(255,183,3,.4);font-weight:700;position:relative}.side nav button.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:#1a1814;border-radius:0 2px 2px 0}
+  .side .foot{padding:12px 18px;font-size:11.5px;color:#8a7d6b;border-top:1px solid #2a2a2a}
+  .side .foot .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .side .foot .acts button{background:#2a2a2a;color:#c9c9c9;border:1px solid #3a3a3a;border-radius:6px;padding:5px 9px;font-size:11.5px;cursor:pointer;transition:.15s}
+  .side .foot .acts button:hover{background:var(--brand);color:#1a1814;font-weight:700;border-color:var(--brand)}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .top{background:var(--card);border-bottom:3px solid var(--brand);padding:20px 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.04), 0 4px 12px rgba(0,0,0,.05)}
+  .top h1{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:.5px;position:relative;padding-left:14px}.top h1::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:5px;background:var(--brand);border-radius:2px}
+  .top .desc{color:var(--sub);font-size:13px;margin-top:3px}
+  .content{padding:26px 32px;flex:1;max-width:1500px;width:100%;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:22px;box-shadow:0 1px 3px rgba(80,60,20,.06);position:relative;overflow:hidden}.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:linear-gradient(180deg,var(--brand) 0%, var(--brand-d) 100%);border-radius:0 2px 2px 0}
+  .card h2{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .card h2 .sub{font-weight:400;font-size:13px;color:var(--sub)}
+  .btn{border:2px solid var(--brand-d);background:var(--brand);color:#1a1814;border-radius:9px;padding:9px 18px;font-size:14px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:.3px;box-shadow:0 2px 0 var(--brand-d)}.btn:hover{background:var(--brand-d);color:#fff;box-shadow:0 1px 0 #b57600;transform:translateY(1px)}
+  
+  .btn.ghost{background:#fff;color:var(--brand-d);border-color:#f0d680;box-shadow:none}.btn.ghost:hover{background:var(--brand-l);color:var(--brand-d);border-color:var(--brand-d);transform:none}
+  .btn.mini{padding:6px 12px;font-size:13px;border-radius:7px}
+  .btn.danger{background:#fff;color:var(--bad);border-color:#f0c4c4}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}
+  .seg button{border:none;background:#fff;color:var(--sub);padding:7px 14px;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--brand);color:#1a1814;font-weight:700}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+  th,td{border-bottom:1px solid var(--line);padding:12px 15px;text-align:left;vertical-align:top}
+  th{background:linear-gradient(180deg,#fff4cc,#fdeab0);font-weight:800;color:#5a4a00;font-size:13.5px;white-space:nowrap;border-bottom:2px solid var(--brand)}
+  tbody tr:hover{background:#fff8e1}
+  tbody tr:last-child td{border-bottom:none}
+  tfoot td{background:#fff4cc;font-weight:700;color:#5a4a00}
+  .empty{color:#98a2b3;padding:24px;text-align:center}
+  .tag{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12.5px;font-weight:700;background:#fff2c8;color:#7a5b00;white-space:nowrap;border:1px solid #f4d76e}
+  .tag.ok{background:#e2f6ec;color:var(--ok)} .tag.warn{background:#fff3df;color:var(--warn)} .tag.bad{background:#fdeaea;color:var(--bad)} .tag.gray{background:#eef1f5;color:#6b7684}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .kpi{background:linear-gradient(160deg,#fffdf5,#fff);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius);padding:16px 18px;transition:.18s}.kpi:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(255,183,3,.15)}
+  .kpi .l{color:var(--sub);font-size:13px}
+  .kpi .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px;color:var(--ink)}
+  .kpi .v.ok{color:var(--ok)} .kpi .v.warn{color:var(--warn)} .kpi .v.bad{color:var(--bad)}
+  .kpi .f{font-size:12px;color:var(--sub);margin-top:4px}
+  .mask{position:fixed;inset:0;background:rgba(10,8,5,.65);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;opacity:0;pointer-events:none;transition:.2s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .modal{background:#fffdf9;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:16px;width:100%;max-width:660px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(60,40,10,.35)}
+  .modal .mhead{padding:20px 26px;border-bottom:2px solid var(--brand);font-size:18px;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#fffdf5,#fff8e1)}
+  .modal .mbody{padding:20px 26px;overflow:auto}
+  .modal .mfoot{padding:16px 26px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:12px;background:#fdf7e8;border-radius:0 0 16px 16px}
+  .x{border:none;background:none;font-size:22px;color:#98a2b3;cursor:pointer;line-height:1;padding:4px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13.5px;font-weight:600;color:#3a4a66;margin-bottom:6px}
+  .field label .req{color:var(--bad)}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--ink);background:#fffdf5;transition:.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--brand-d);background:#fff;box-shadow:0 0 0 3px rgba(255,183,3,.28)}
+  .field textarea{resize:vertical;min-height:74px}
+  .field .tip{font-size:12.5px;color:var(--sub);margin-top:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .gantt{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .gantt .axis{display:flex;background:#f6f8fd;border-bottom:1px solid var(--line);font-size:12.5px;color:#5a6a86;font-weight:600}
+  .gantt .axis .nm{width:200px;flex:none;padding:9px 14px;border-right:1px solid var(--line)}
+  .gantt .axis .tr{flex:1;display:flex}
+  .gantt .axis .tr span{flex:1;text-align:center;padding:9px 0;border-right:1px solid #eef1f7}
+  .gantt .rowg{display:flex;align-items:center;border-bottom:1px solid #f0f3f9}
+  .gantt .rowg .nm{width:200px;flex:none;padding:8px 14px;font-size:13px;border-right:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .gantt .rowg .tr{flex:1;position:relative;height:36px}
+  .gantt .bar{position:absolute;top:9px;height:18px;border-radius:6px;background:linear-gradient(90deg,#ffd166,#f5a800);box-shadow:0 1px 3px rgba(245,168,0,.35)}
+  .gantt .bar.crit{background:linear-gradient(90deg,#f36b6b,#d33a3a)}
+  .gantt .float{position:absolute;top:14px;height:8px;border-radius:4px;background:#cdd6ea}
+  .gantt .bar span{position:absolute;right:-6px;top:-1px;transform:translateX(100%);font-size:11.5px;color:#5a6a86;white-space:nowrap}
+  .note{background:#fff8e1;border-left:5px solid var(--brand);border-radius:8px;padding:11px 15px;font-size:13px;color:#5a4a1e;margin-top:12px;font-weight:500}
+  .netwrap{display:flex;flex-wrap:wrap;gap:26px}
+  .node{border:1.5px solid var(--line);border-top:3px solid var(--brand);border-radius:10px;width:176px;overflow:hidden;font-size:12px;background:#fffdf5;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .node.crit{border-color:var(--bad);box-shadow:0 4px 14px rgba(211,58,58,.15)}
+  .node .ntop,.node .nbot{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#5a6a86}
+  .node .nmid{padding:8px 6px;font-weight:700;text-align:center;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-size:12.5px}
+  .node .cell{padding:4px 2px;border-right:1px solid #f0f3f9}
+  .node .cell:last-child{border-right:none}
+  .node .nmid b{color:#b57600}
+  .node.crit .nmid b{color:var(--bad)}
+  .matrix3{display:grid;grid-template-columns:90px repeat(3,1fr);gap:6px;max-width:560px}
+  .matrix3 .mh{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#5a6a86}
+  .matrix3 .cell{border-radius:8px;padding:14px;text-align:center;font-weight:700;color:#fff;min-height:48px}
+  .matrix3 .cell small{display:block;font-weight:400;font-size:11px;opacity:.9}
+  .grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin-bottom:10px}
+  .grid2x2 .q{border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:10px;padding:12px;min-height:96px;background:linear-gradient(180deg,#fffdf5,#fff)}
+  .grid2x2 .q h4{font-size:13px;color:#3a4a66;margin-bottom:8px}
+  .grid2x2 .q .pill{display:inline-block;background:#fff2c8;color:#7a5b00;border:1px solid #f0d680;border-radius:14px;padding:3px 10px;font-size:12px;margin:3px 3px 0 0;font-weight:600}
+  .axis-y{font-size:12px;color:var(--sub);text-align:center;margin-bottom:6px}
+  .calc-in{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+  .calc-in .field{margin:0;min-width:150px}
+  .formula{font-family:"SFMono-Regular",Consolas,monospace;background:#fff4cc;border:1px solid #f0d680;border-radius:6px;padding:2px 7px;font-size:13px;color:#7a5b00;font-weight:600}
+  svg{display:block;max-width:100%}
+  @media(max-width:860px){.app{flex-direction:column}.side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto}.side .logo{border:none;padding:14px 18px;white-space:nowrap}.side nav{display:flex;padding:8px;overflow-x:auto}.side nav button{white-space:nowrap;width:auto}.side nav .grp{display:none}.side .foot{display:none}.top,.content{padding:16px}.grid2,.grid2x2{grid-template-columns:1fr}}
+
+  @media print{
+    .side,.mask,#undoToast,#fileIn{display:none!important}
+    body{background:#fff!important;background-image:none!important}
+    .app{display:block!important;min-height:auto!important}
+    .main{display:block!important}
+    .top{position:static!important;border-bottom:2px solid #888!important;box-shadow:none!important;padding:0 0 8px!important}
+    .content{max-width:100%!important;padding:10px 0!important}
+    .btn,.seg,.acts,.field .tip,.x{display:none!important}
+    .card{box-shadow:none!important;border:1px solid #bbb!important;break-inside:avoid;page-break-inside:avoid;margin-bottom:12px!important;padding:12px 14px!important}
+    .card::before{display:none!important}
+    .kpi,.node,.q{box-shadow:none!important;break-inside:avoid}
+    .tbl-wrap{overflow:visible!important}
+    table{min-width:0!important}
+    a{color:inherit;text-decoration:none}
+    svg{max-width:100%!important}
+    @page{margin:14mm}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span class="brand-dot"></span>海工管理助手<small>OFFSHORE ENGINEERING MANAGEMENT ASSISTANT</small></div>
+    <nav id="nav"></nav>
+    <div class="foot">数据仅存本地浏览器 · 辅助计算，不替代正式审批
+      <div class="acts"><button data-act="export">导出</button><button data-act="import">导入</button><button data-act="print">打印</button><button data-act="reset">清空</button></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top"><div><h1 id="pageTitle">项目概览</h1><div class="desc" id="pageDesc"></div></div></header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<input type="file" id="fileIn" accept="application/json" style="display:none">
+<script>
+
+/* ========== 存储 ========== */
+const KEY='pm_tool_v6';
+const blank={meta:{name:'未命名项目',manager:'',start:'',finish:'',desc:''},reqs:[],tasks:[],changes:[],changeLogs:[],scope:{baseline:'',wbsVersion:'',wbs:[]},evm:{pv:0,ev:0,ac:0,bac:0},costItems:[],estItems:[],quality:[],resources:[],comms:[],risks:[],procs:[],stakes:[]};
+function normalize(raw){
+  if(raw&&raw.meta&&raw.data===undefined)return{cur:'P1',data:{P1:merge(structuredClone(blank),raw)}};
+  if(raw&&raw.data){const d={};for(const k in raw.data)d[k]=merge(structuredClone(blank),raw.data[k]);let cur=(raw.cur&&d[raw.cur])?raw.cur:Object.keys(d)[0];if(!cur){cur='P1';d['P1']=structuredClone(blank)}return{cur:cur,data:d}}
+  return{cur:'P1',data:{P1:structuredClone(blank)}};
+}
+let PRJ=(()=>{try{return normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){return normalize(null)}})();
+let DB=PRJ.data[PRJ.cur];
+function merge(a,b){const o=structuredClone(a);for(const k in b)o[k]=(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k]))?merge((a[k]||{}),b[k]):b[k];return o}
+function save(){PRJ.data[PRJ.cur]=DB;localStorage.setItem(KEY,JSON.stringify(PRJ));render()}
+function projList(){return Object.keys(PRJ.data).map(id=>({id:id,name:(PRJ.data[id].meta&&PRJ.data[id].meta.name)||'未命名项目',cur:id===PRJ.cur}))}
+function nextPid(){let i=1,n;do{n='P'+i++}while(PRJ.data[n]);return n}
+function switchProject(id){if(PRJ.data[id]){PRJ.cur=id;DB=PRJ.data[id];save()}}
+function addProject(name){const id=nextPid();const p=structuredClone(blank);p.meta.name=(name&&name.trim())||('新项目 '+id);PRJ.data[id]=p;PRJ.cur=id;DB=PRJ.data[id];save()}
+function deleteProject(id){if(Object.keys(PRJ.data).length<=1){alertBox('至少保留一个项目档案');return}const nm=(PRJ.data[id]&&PRJ.data[id].meta&&PRJ.data[id].meta.name)||id;safeConfirm({title:'删除项目档案',html:'<div>确定要删除项目档案 <b>'+esc(nm)+'</b> 吗？</div><div style="margin-top:8px;color:var(--sub)">该项目的需求、进度、成本、风险等全部数据将一并移除，可在提示条点「撤销删除」恢复。</div>'}).then(ok=>{if(!ok)return;const backup=PRJ.data[id];delete PRJ.data[id];if(PRJ.cur===id){PRJ.cur=Object.keys(PRJ.data)[0];DB=PRJ.data[PRJ.cur]}save();toastUndo('已删除项目「'+nm+'」',()=>{PRJ.data[id]=backup;save();toast('已恢复项目档案')})})}
+function num2alpha(n){let s='';while(n>0){n--;s=String.fromCharCode(65+(n%26))+s;n=Math.floor(n/26)}return s}
+function uid(list){const src=list==='wbs'?DB.scope.wbs:(DB[list]||[]);if(list==='tasks'){const used=new Set(src.map(t=>String(t.id||'').toUpperCase()));let i=src.length+1,n;do{n=num2alpha(i++)}while(used.has(n));return n}const n=src.length+1;return list.slice(0,2).toUpperCase()+'-'+String(n).padStart(3,'0')}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const fmt2=n=>Number.isFinite(n)?n.toFixed(2):'—';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ========== 模块 ========== */
+const MODS={
+  ov:{grp:'总览',icon:'\u2302',title:'项目概览',desc:'项目信息、跨模块关键指标与挣值对比'},
+  req:{grp:'范围与需求',icon:'\u25b8',title:'需求管理',desc:'需求登记、优先级、来源、验收标准与需求跟踪矩阵'},
+  scope:{grp:'范围与需求',icon:'\u25a6',title:'范围管理',desc:'范围基准、WBS 分解与范围内外区分'},
+  sched:{grp:'进度',icon:'\u2197',title:'进度管理',desc:'三点估算、关键路径、前导图、甘特图与里程碑'},
+  cost:{grp:'成本',icon:'\u00a5',title:'成本管理',desc:'成本基准/预算、挣值 EVM、EAC/ETC/VAC/TCPI 完工预测'},
+  qty:{grp:'质量资源',icon:'\u2713',title:'质量管理',desc:'质量活动、检查标准、结果偏差与纠正措施'},
+  res:{grp:'质量资源',icon:'\u229a',title:'资源管理',desc:'资源台账、投入分配与使用率直方图'},
+  com:{grp:'沟通风险',icon:'\u2709',title:'沟通管理',desc:'沟通台账与沟通渠道数计算 n(n-1)/2'},
+  risk:{grp:'沟通风险',icon:'\u26a0',title:'风险管理',desc:'风险登记、概率影响矩阵与 EMV 预期货币价值'},
+  proc:{grp:'采购相关方',icon:'\u25b1',title:'采购管理',desc:'采购项、自制外购、合同金额与验收付款'},
+  stk:{grp:'采购相关方',icon:'\u2749',title:'相关方管理',desc:'相关方角色、权力利益方格与管理策略'},
+  chg:{grp:'综合变更',icon:'\u21bb',title:'变更管理',desc:'变更申请、影响评估、审批状态与版本留痕'}
+};
+let cur='ov';
+function buildNav(){let html='',g='';for(const k of Object.keys(MODS)){const m=MODS[k];if(m.grp!==g){g=m.grp;html+='<div class="grp">'+g+'</div>'}html+='<button data-nav="'+k+'" class="'+(k===cur?'active':'')+'"><span class="ic">'+m.icon+'</span>'+m.title.replace('管理','')+'</button>'}$('#nav').innerHTML=html}
+const VIEWS={ov:vOv,req:vReq,scope:vScope,sched:vSched,cost:vCost,qty:()=>generic('qty'),res:vRes,com:vCom,risk:vRisk,proc:()=>generic('proc'),stk:vStk,chg:vChg};
+function render(){const m=MODS[cur];$('#pageTitle').textContent=m.title;$('#pageDesc').textContent=m.desc;const fn=VIEWS[cur]();$('#content').innerHTML=fn.body();if(fn.after)fn.after()}
+
+/* ========== 通用台账 ========== */
+function ledger(list,cols,opts){opts=opts||{};const rows=opts.rows||(list==='wbs'?DB.scope.wbs:DB[list])||[];const head=cols.map(c=>'<th>'+c.t+'</th>').join('');const body=rows.length?rows.map((r,i)=>'<tr>'+cols.map(c=>'<td>'+(c.render?c.render(r,i):esc(r[c.k]))+'</td>').join('')+'<td style="white-space:nowrap">'+(opts.noEdit?'':'<button class="btn mini ghost" data-edit="'+list+':'+i+'">编辑</button> <button class="btn mini danger" data-del="'+list+':'+i+'">删除</button>')+'</td></tr>').join(''):'<tr><td colspan="'+(cols.length+(opts.noEdit?0:1))+'" class="empty">暂无记录，点击右上角「+ 新增」</td></tr>';const foot=opts.foot?opts.foot(rows):'';return '<div class="tbl-wrap"><table><thead><tr>'+head+(opts.noEdit?'':'<th style="width:120px">操作</th>')+'</tr></thead><tbody>'+body+'</tbody>'+foot+'</table></div>'}
+
+/* ========== 表单定义 ========== */
+const F={
+  reqs:[{k:'name',t:'需求名称',req:1,full:1},{k:'prio',t:'优先级',type:'select',opts:['高','中','低'],def:'中'},{k:'src',t:'来源'},{k:'status',t:'状态',type:'select',opts:['待评审','已确认','开发中','已完成','已关闭'],def:'待评审'},{k:'tasks',t:'关联活动编号',tip:'多个用逗号分隔，填活动字母编号，如 A,B'},{k:'acc',t:'验收标准',type:'textarea',full:1}],
+  tasks:[{k:'id',t:'活动编号',tip:'字母编号（如 A、B）；编辑修改编号后，其它活动中引用它的前置会自动同步更新'},{k:'name',t:'活动名称',req:1,full:1},{k:'status',t:'状态',type:'select',opts:['待开始','进行中','已完成','暂停'],def:'待开始'},{k:'assignee',t:'负责人'},{k:'due',t:'截止日期/里程碑',type:'date'},{k:'estO',t:'乐观工期O',type:'number',tip:'三点估算·最有利'},{k:'estM',t:'最可能工期M',type:'number',tip:'最合理估计'},{k:'estP',t:'悲观工期P',type:'number',tip:'最不利情况'},{k:'dur',t:'计划工期(天)',type:'number',tip:'留空则按贝塔(PERT)期望工期自动计算'},{k:'pred',t:'前置活动编号',tip:'逗号分隔，填活动字母编号，如 A,B'},{k:'note',t:'备注',type:'textarea',full:1}],
+  changes:[{k:'who',t:'申请人',req:1},{k:'date',t:'申请日期',type:'date'},{k:'content',t:'变更内容',type:'textarea',req:1,full:1},{k:'scope',t:'影响范围',type:'select',opts:['进度','成本','质量','资源','进度/成本','多范围'],def:'进度'},{k:'ver',t:'版本',def:'V1.0'},{k:'assess',t:'影响评估意见',type:'textarea',full:1,tip:'批准前必须填写'},{k:'status',t:'审批状态',type:'select',opts:['待评估','待审批','已批准','已驳回','已落地','已关闭'],def:'待评估'},{k:'close',t:'关闭时间',type:'date'}],
+  wbs:[{k:'code',t:'WBS 编码',req:1},{k:'name',t:'工作包名称',req:1},{k:'level',t:'层级',type:'select',opts:['L1','L2','L3','L4'],def:'L2'},{k:'scope',t:'范围归属',type:'select',opts:['范围内','范围外'],def:'范围内'},{k:'owner',t:'负责人'},{k:'deliver',t:'交付物',full:1}],
+  costItems:[{k:'name',t:'成本项名称',req:1,full:1},{k:'type',t:'类别',type:'select',opts:['直接成本','间接成本','应急储备','管理储备'],def:'直接成本'},{k:'amount',t:'金额(元)',type:'number'},{k:'note',t:'说明',type:'textarea',full:1}],
+  estItems:[{k:'name',t:'估算项/工作包',req:1,full:1},{k:'method',t:'估算方法',type:'select',opts:['三点估算','参数估算'],def:'三点估算'},{k:'o',t:'乐观成本O(元)',type:'number',tip:'三点估算·最有利'},{k:'m',t:'最可能成本M(元)',type:'number',tip:'合理估计'},{k:'p',t:'悲观成本P(元)',type:'number',tip:'最不利'},{k:'units',t:'数量/工作量',type:'number',tip:'参数估算用'},{k:'unitCost',t:'单位成本(元)',type:'number',tip:'参数估算用'}],
+  quality:[{k:'name',t:'质量活动/检查项',req:1,full:1},{k:'std',t:'检查标准'},{k:'result',t:'结果',type:'select',opts:['待检','合格','不合格'],def:'待检'},{k:'gap',t:'偏差'},{k:'fix',t:'纠正措施',type:'textarea',full:1}],
+  resources:[{k:'name',t:'资源名称',req:1},{k:'type',t:'类型',type:'select',opts:['人力','设备','物料','其他']},{k:'qty',t:'数量',type:'number',def:1},{k:'task',t:'分配任务'},{k:'rate',t:'使用率%',type:'number',def:100},{k:'status',t:'状态'}],
+  comms:[{k:'name',t:'沟通事项',req:1,full:1},{k:'to',t:'沟通对象'},{k:'way',t:'方式',type:'select',opts:['会议','邮件','报告','即时通讯','面谈']},{k:'freq',t:'频率'},{k:'owner',t:'责任人'},{k:'note',t:'记录',type:'textarea',full:1}],
+  risks:[{k:'name',t:'风险描述',req:1,type:'textarea',full:1},{k:'kind',t:'类型',type:'select',opts:['威胁','机会'],def:'威胁'},{k:'cat',t:'类别'},{k:'p',t:'概率(定性)',type:'select',opts:['高','中','低'],def:'中'},{k:'i',t:'影响(定性)',type:'select',opts:['高','中','低'],def:'中'},{k:'winProb',t:'成功概率%(定量)',type:'number',tip:'EMV·成功/有利概率，0-100'},{k:'winVal',t:'成功净收益(元)',type:'number',tip:'成功时的净收入'},{k:'loseProb',t:'失败概率%(定量)',type:'number',tip:'留空则自动=100−成功概率'},{k:'loseVal',t:'失败净亏损(元)',type:'number',tip:'失败时的损失，填正数'},{k:'strategy',t:'应对策略',full:1},{k:'owner',t:'责任人'}],
+  procs:[{k:'name',t:'采购项',req:1},{k:'method',t:'自制/外购',type:'select',opts:['外购','自制'],def:'外购'},{k:'vendor',t:'供应商'},{k:'amount',t:'合同金额',type:'number'},{k:'due',t:'交付期',type:'date'},{k:'accept',t:'验收状态',type:'select',opts:['未验收','验收中','已验收'],def:'未验收'},{k:'pay',t:'付款状态',type:'select',opts:['未付','部分付','已付'],def:'未付'}],
+  stakes:[{k:'name',t:'相关方',req:1},{k:'role',t:'角色'},{k:'power',t:'权力',type:'select',opts:['高','中','低'],def:'中'},{k:'interest',t:'利益/关注度',type:'select',opts:['高','中','低'],def:'中'},{k:'strategy',t:'管理策略',full:1},{k:'pref',t:'沟通偏好'}]
+};
+let formCtx=null;
+function openForm(list,idx){const fields=F[list];if(!fields){alertBox('表单定义缺失: '+list);return}formCtx={fields,list,idx};const arr=list==='wbs'?DB.scope.wbs:DB[list];const row=idx!=null?arr[idx]:{};const parts=fields.map(f=>{const val=(row[f.k]!=null&&row[f.k]!=='')?row[f.k]:(f.def!=null?f.def:'');let ctrl;if(f.type==='select')ctrl='<select data-f="'+f.k+'">'+f.opts.map(o=>'<option '+((String(o)===String(val))?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';else if(f.type==='textarea')ctrl='<textarea data-f="'+f.k+'">'+esc(val)+'</textarea>';else ctrl='<input data-f="'+f.k+'" type="'+(f.type||'text')+'" value="'+esc(val)+'" '+(f.type==='number'?'step="any"':'')+'>';return '<div class="field"><label>'+f.t+(f.req?' <span class="req">*</span>':'')+'</label>'+ctrl+(f.tip?'<div class="tip">'+f.tip+'</div>':'')+'</div>'});const html=[];for(let i=0;i<parts.length;i++){if(!fields[i].full&&fields[i+1]&&!fields[i+1].full){html.push('<div class="grid2">'+parts[i]+parts[i+1]+'</div>');i++}else html.push(parts[i])}$('#modal').innerHTML='<div class="mhead">'+(idx!=null?'编辑':'新增')+'<button class="x" id="mClose">×</button></div><div class="mbody">'+html.join('')+'</div><div class="mfoot"><button class="btn ghost" id="mCancel">取消</button><button class="btn" id="mSave">保存</button></div>';$('#mask').classList.add('show');$('#mClose').onclick=closeForm;$('#mCancel').onclick=closeForm;$('#mSave').onclick=doSave;setTimeout(()=>{const f=$('#modal [data-f]');if(f)f.focus()},80)}
+function closeForm(){$('#mask').classList.remove('show');formCtx=null}
+function doSave(){const {fields,list,idx}=formCtx;const arr=list==='wbs'?DB.scope.wbs:DB[list];const data={};fields.forEach(f=>{const el=$('#modal [data-f="'+f.k+'"]');if(el)data[f.k]=(f.type==='number')?(el.value===''?'':Number(el.value)):el.value});for(const f of fields){if(f.req&&!String(data[f.k]==null?'':data[f.k]).trim()){alertBox('请填写：'+f.t);return}}if(list==='tasks'){let nid=String(data.id||'').trim().toUpperCase();if(idx!=null){if(!nid)nid=String(arr[idx].id||'').toUpperCase()}else{if(!nid)nid=uid('tasks')}if(nid&&arr.some((t,ti)=>ti!==idx&&String(t.id||'').toUpperCase()===nid)){alertBox('活动编号「'+nid+'」已存在，请更换一个编号');return}data.id=nid;const o=data.estO,m=data.estM,p=data.estP;if((data.dur===''||data.dur==null)&&o!==''&&m!==''&&p!==''){data.dur=Math.round((Number(o)+4*Number(m)+Number(p))/6*10)/10}if(idx!=null){const oldId=String(arr[idx].id||'').toUpperCase();if(oldId&&nid&&oldId!==nid){arr.forEach((t,ti)=>{if(ti===idx)return;t.pred=String(t.pred||'').split(/[,，\s]+/).filter(Boolean).map(x=>String(x).toUpperCase()===oldId?nid:x).join(',')});log('活动 '+oldId+' 编号改为 '+nid+'，已自动同步更新引用其前置的活动')}}}if(list==='changes'&&data.status==='已批准'&&!(data.assess||'').trim()){alertBox('规则拦截：影响评估意见为空，不能批准。');return}if(idx!=null){arr[idx]=Object.assign({},arr[idx],data);if(list==='changes')log(arr[idx].id+' 状态 -> '+data.status)}else{if(list!=='wbs')data.id=data.id||uid(list);if(list==='changes'){data.ver=data.ver||'V1.0';log('新增变更 '+data.id)}arr.push(data)}closeForm();save();if(list==='tasks')toast('活动已保存：关键路径 / 网络图 / 箭线图 / 甘特图 / 里程碑及概览指标已同步联动刷新');}
+function log(t){DB.changeLogs.push({time:new Date().toLocaleString('zh-CN'),text:t})}
+
+/* ========== 计算 ========== */
+function calcSched(){const acts=DB.tasks.map(t=>{let dur=Number(t.dur)||0;const o=t.estO,m=t.estM,p=t.estP;let pert=null,tri=null,sd=null;if(o!=null&&o!==''&&m!=null&&m!==''&&p!=null&&p!==''){pert=(Number(o)+4*Number(m)+Number(p))/6;tri=(Number(o)+Number(m)+Number(p))/3;sd=(Number(p)-Number(o))/6;if(!dur)dur=pert}return {id:t.id,name:t.name,status:t.status,assignee:t.assignee,dueRaw:t.due,dur:Math.max(dur||1,0),estO:o,estM:m,estP:p,pert:pert,tri:tri,sd:sd,pred:String(t.pred||'').split(/[,，\s]+/).filter(Boolean)}});if(!acts.length)return {acts:[],end:0};const byId={};acts.forEach(a=>byId[a.id]=a);const _ids=new Set(acts.map(a=>a.id));const _miss=[];acts.forEach(a=>a.pred.forEach(pp=>{if(!_ids.has(pp)&&_miss.indexOf(pp)<0)_miss.push(pp)}));const indeg={};acts.forEach(a=>indeg[a.id]=0);acts.forEach(a=>a.pred.forEach(p=>{if(byId[p])indeg[a.id]++}));const q=acts.filter(a=>indeg[a.id]===0).map(a=>a.id),order=[];while(q.length){const id=q.shift();order.push(id);acts.filter(a=>a.pred.includes(id)).forEach(a=>{if(--indeg[a.id]===0)q.push(a.id)})}if(order.length<acts.length)return {acts:acts,err:'存在循环依赖或前置活动编号错误，请检查前置编号'};acts.forEach(a=>{a.es=0;a.ef=a.dur});order.forEach(id=>{const a=byId[id];if(a.pred.length){const _ps=a.pred.filter(p=>byId[p]);if(_ps.length){a.es=Math.max.apply(null,_ps.map(p=>byId[p].ef));a.ef=a.es+a.dur}else{a.es=0;a.ef=a.dur}}});const end=Math.max.apply(null,[0].concat(acts.map(a=>a.ef)));acts.forEach(a=>{a.lf=end;a.ls=end-a.dur});order.slice().reverse().forEach(id=>{const a=byId[id];const s=acts.filter(x=>x.pred.includes(id));if(s.length){a.lf=Math.min.apply(null,s.map(z=>z.ls));a.ls=a.lf-a.dur}});acts.forEach(a=>{a.tf=Math.round((a.ls-a.es)*100)/100;a.crit=a.tf===0;const s=acts.filter(x=>x.pred.includes(a.id));a.ff=s.length?Math.round((Math.min.apply(null,s.map(z=>z.es))-a.ef)*100)/100:Math.round((end-a.ef)*100)/100});return {acts:acts,end:end,missing:_miss}}
+function calcEVM(){const pv=DB.evm.pv,ev=DB.evm.ev,ac=DB.evm.ac,bac=DB.evm.bac;const cv=ev-ac,sv=ev-pv,cpi=ac?ev/ac:0,spi=pv?ev/pv:0;const eac1=cpi?bac/cpi:0;const eac2=ac+(bac-ev);const eac3=(cpi&&spi)?ac+(bac-ev)/(cpi*spi):0;const tcpiBac=(bac-ac)?(bac-ev)/(bac-ac):0;const tcpiEac=(eac1-ac)?(bac-ev)/(eac1-ac):0;return {pv:pv,ev:ev,ac:ac,bac:bac,cv:cv,sv:sv,cpi:cpi,spi:spi,eac1:eac1,eac2:eac2,eac3:eac3,etc1:eac1-ac,vac1:bac-eac1,tcpiBac:tcpiBac,tcpiEac:tcpiEac}}
+function costTotals(){const s={'直接成本':0,'间接成本':0,'应急储备':0,'管理储备':0};DB.costItems.forEach(c=>{s[c.type]=(s[c.type]||0)+(Number(c.amount)||0)});const baseline=s['直接成本']+s['间接成本']+s['应急储备'];const budget=baseline+s['管理储备'];return {s:s,baseline:baseline,budget:budget}}
+
+/* ========== 视图：概览 ========== */
+function vOv(){return {body:()=>{const r=calcSched(),e=calcEVM(),ct=costTotals();const cCount=r.acts.filter(a=>a.crit).length;const openChg=DB.changes.filter(c=>['待评估','待审批'].includes(c.status)).length;const MM={高:3,中:2,低:1};const hiRisk=DB.risks.filter(k=>(MM[k.p]||0)*(MM[k.i]||0)>=6).length;const J=(v,b)=>v>b?'ok':v<b?'bad':'warn';return ''+
+'<div class="card"><h2>项目档案 <span class="sub">支持多项目，切换/新建后各模块联动显示该项目数据</span></h2>'+
+'<div class="calc-in"><div class="field" style="margin:0;min-width:200px"><label>新建项目档案</label><input id="newProjName" placeholder="输入项目名称，点右侧按钮新建"></div><button class="btn" data-proj="new">+ 新建项目</button></div>'+
+'<div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>项目档案</th><th>项目经理</th><th>活动数</th><th>风险数</th><th>状态</th><th style="width:170px">操作</th></tr></thead><tbody>'+projList().map(p=>{const d=PRJ.data[p.id];return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc((d.meta&&d.meta.manager)||'—')+'</td><td>'+((d.tasks||[]).length)+'</td><td>'+((d.risks||[]).length)+'</td><td>'+(p.cur?"<span class='tag ok'>当前</span>":"<span class='tag gray'>未激活</span>")+'</td><td style="white-space:nowrap">'+(p.cur?"<span class='tag gray'>使用中</span>":'<button class="btn mini ghost" data-proj="switch" data-pid="'+esc(p.id)+'">切换</button>')+' '+(projList().length>1&&!p.cur?'<button class="btn mini danger" data-proj="del" data-pid="'+esc(p.id)+'">删除</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+'<div class="note">新建后自动切换为当前项目；切换/新建会带动需求、进度、成本、风险等全部模块联动。导出为当前项目，导入会作为新档案叠加。</div></div>'+
+'<div class="card"><h2>项目信息 <span class="sub">编辑后自动保存</span></h2><div class="grid2"><div class="field"><label>项目名称</label><input data-m="name" value="'+esc(DB.meta.name)+'"></div><div class="field"><label>项目经理</label><input data-m="manager" value="'+esc(DB.meta.manager)+'"></div></div><div class="grid2"><div class="field"><label>计划开始</label><input type="date" data-m="start" value="'+esc(DB.meta.start)+'"></div><div class="field"><label>计划完工</label><input type="date" data-m="finish" value="'+esc(DB.meta.finish)+'"></div></div><div class="field"><label>项目简介</label><textarea data-m="desc">'+esc(DB.meta.desc)+'</textarea></div></div>'+
+'<div class="card"><h2>关键指标 <span class="sub">跨模块汇总</span></h2><div class="kpis">'+
+'<div class="kpi"><div class="l">需求条目</div><div class="v">'+DB.reqs.length+'</div><div class="f">进行中 '+DB.reqs.filter(x=>x.status==='开发中'||x.status==='待评审').length+'</div></div>'+
+'<div class="kpi"><div class="l">活动 / 关键</div><div class="v">'+DB.tasks.length+'</div><div class="f">关键活动 '+cCount+' · 工期 '+fmt(r.end)+' 天</div></div>'+
+'<div class="kpi"><div class="l">CPI 成本绩效</div><div class="v '+J(e.cpi,1)+'">'+fmt2(e.cpi)+'</div><div class="f">'+(e.cpi>=1?'成本节支':'成本超支')+'</div></div>'+
+'<div class="kpi"><div class="l">SPI 进度绩效</div><div class="v '+J(e.spi,1)+'">'+fmt2(e.spi)+'</div><div class="f">'+(e.spi>=1?'进度提前':'进度滞后')+'</div></div>'+
+'<div class="kpi"><div class="l">成本基准/预算</div><div class="v" style="font-size:17px">'+fmt(ct.baseline)+' / '+fmt(ct.budget)+'</div><div class="f">应急 '+fmt(ct.s['应急储备'])+' · 储备 '+fmt(ct.s['管理储备'])+'</div></div>'+
+'<div class="kpi"><div class="l">待处理变更</div><div class="v '+(openChg?'warn':'')+'">'+openChg+'</div><div class="f">共 '+DB.changes.length+' 单</div></div>'+
+'<div class="kpi"><div class="l">高风险项</div><div class="v '+(hiRisk?'bad':'')+'">'+hiRisk+'</div><div class="f">共 '+DB.risks.length+' 条风险</div></div>'+
+'<div class="kpi"><div class="l">相关方</div><div class="v">'+DB.stakes.length+'</div><div class="f">沟通事项 '+DB.comms.length+'</div></div>'+
+'</div></div><div class="card"><h2>挣值三值对比 <span class="sub">PV 计划值 · EV 挣值 · AC 实际成本</span></h2>'+barChart([['PV',e.pv,'gray'],['EV',e.ev,'ok'],['AC',e.ac,'bad']])+'</div>'},
+after(){$$('[data-m]').forEach(el=>el.onchange=()=>{DB.meta[el.dataset.m]=el.value;save()})}}}
+
+/* ========== 视图：需求 ========== */
+function vReq(){return {body:()=>{const matrix=DB.reqs.map(r=>{const ts=String(r.tasks||'').split(/[,，\s]+/).filter(Boolean);const done=ts.filter(t=>(DB.tasks.find(x=>x.id===t)||{}).status==='已完成').length;return Object.assign({},r,{taskList:ts,tstatus:ts.map(t=>{const x=DB.tasks.find(y=>y.id===t);return t+':'+((x&&x.status)||'未建')}).join(' / ')||'—',cov:ts.length?Math.round(done/ts.length*100)+'%':'0%'})});return ''+
+'<div class="card"><h2>需求台账 <span class="sub">共 '+DB.reqs.length+' 条</span><button class="btn" data-add="reqs">+ 新增需求</button></h2>'+ledger('reqs',[{t:'编号',k:'id'},{t:'需求名称',k:'name'},{t:'优先级',render:r=>'<span class="tag '+(r.prio==='高'?'bad':r.prio==='中'?'warn':'gray')+'">'+esc(r.prio)+'</span>'},{t:'来源',k:'src'},{t:'状态',render:r=>'<span class="tag">'+esc(r.status)+'</span>'},{t:'验收标准',k:'acc'}])+'</div>'+
+'<div class="card"><h2>需求跟踪矩阵 <span class="sub">需求 ↔ 活动 双向追溯，自动算覆盖率</span></h2>'+ledger('reqs',[{t:'需求编号',k:'id'},{t:'需求名称',k:'name'},{t:'关联任务',render:r=>r.taskList.map(t=>'<span class="tag gray" style="margin:2px">'+esc(t)+'</span>').join('')||'—'},{t:'任务状态',k:'tstatus'},{t:'覆盖率',render:r=>'<span class="tag '+(r.cov==='100%'?'ok':'warn')+'">'+r.cov+'</span>'}],{rows:matrix,noEdit:true})+'</div>'}}}
+
+/* ========== 视图：范围 ========== */
+function vScope(){return {body:()=>''.concat(
+'<div class="card"><h2>范围基准</h2><div class="grid2"><div class="field"><label>范围说明书版本</label><input data-s="baseline" value="'+esc(DB.scope.baseline)+'"></div><div class="field"><label>WBS 版本</label><input data-s="wbsVersion" value="'+esc(DB.scope.wbsVersion)+'"></div></div><div class="note">范围基准 = 范围说明书 + WBS + WBS 词典，三者需一同纳入变更控制。</div></div>',
+'<div class="card"><h2>WBS 分解 <span class="sub">共 '+DB.scope.wbs.length+' 个工作包</span><button class="btn" data-add="wbs">+ 新增工作包</button></h2>'+ledger('wbs',[{t:'WBS 编码',k:'code'},{t:'工作包名称',k:'name'},{t:'层级',k:'level'},{t:'范围归属',render:r=>'<span class="tag '+(r.scope==='范围内'?'ok':'warn')+'">'+esc(r.scope)+'</span>'},{t:'负责人',k:'owner'},{t:'交付物',k:'deliver'}])+'</div>'),
+after(){$$('[data-s]').forEach(el=>el.onchange=()=>{DB.scope[el.dataset.s]=el.value;save()})}}}
+
+/* ========== 箭线图(ADM) ========== */
+function renderAdm(r){
+  const acts=r.acts,maxEnd=Math.max(r.end,1);
+  const L=54,Rt=54,W=820,iw=W-L-Rt;
+  const x=t=>L+(t/maxEnd)*iw;
+  const tset=new Set([0]);acts.forEach(a=>{if(Number.isFinite(a.es))tset.add(a.es);if(Number.isFinite(a.ef))tset.add(a.ef)});
+  const times=Array.from(tset).sort((a,b)=>a-b);
+  const rowH=46,topH=46,H=topH+acts.length*rowH+34;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" style="max-width:100%">';
+  times.forEach((t,ti)=>{const px=x(t);s+='<line x1="'+px+'" y1="'+topH+'" x2="'+px+'" y2="'+(H-24)+'" stroke="#eef1f7" stroke-width="1"></line>';s+='<text x="'+px+'" y="20" font-size="12" fill="#6b7684" text-anchor="middle">事件'+(ti+1)+'</text>';s+='<text x="'+px+'" y="'+(H-8)+'" font-size="11" fill="#9aa6bd" text-anchor="middle">'+fmt(t)+'</text>';});
+  acts.forEach((a,i)=>{const y=topH+i*rowH+20;const x1=x(a.es),x2=Math.max(x(a.ef),x1+26);const col=a.crit?'#c43a2a':'#e59400';const sw=a.crit?2.6:2;
+    s+='<line x1="'+x1+'" y1="'+y+'" x2="'+(x2-9)+'" y2="'+y+'" stroke="'+col+'" stroke-width="'+sw+'"></line>';
+    s+='<polygon points="'+x2+','+y+' '+(x2-11)+','+(y-5)+' '+(x2-11)+','+(y+5)+'" fill="'+col+'"></polygon>';
+    s+='<text x="'+((x1+x2)/2)+'" y="'+(y-8)+'" font-size="12.5" font-weight="700" fill="'+col+'" text-anchor="middle">'+esc(a.id)+' '+fmt(a.dur)+'天</text>';
+    if(a.name)s+='<text x="'+((x1+x2)/2)+'" y="'+(y+17)+'" font-size="10.5" fill="#8a94a6" text-anchor="middle">'+esc(String(a.name).slice(0,8))+'</text>';
+  });
+  times.forEach(t=>{const px=x(t);const ys=[];acts.forEach((a,i)=>{const y=topH+i*rowH+20;if(a.es===t||a.ef===t)ys.push(y)});if(ys.length>1)s+='<line x1="'+px+'" y1="'+Math.min.apply(null,ys)+'" x2="'+px+'" y2="'+Math.max.apply(null,ys)+'" stroke="#5a6a86" stroke-width="1.3" stroke-dasharray="2,3"></line>';});
+  acts.forEach((a,i)=>{const y=topH+i*rowH+20;[a.es,a.ef].forEach(t=>{const px=x(t);s+='<circle cx="'+px+'" cy="'+y+'" r="4.6" fill="#fff" stroke="#5a6a86" stroke-width="1.6"></circle>';});});
+  s+='</svg>';
+  return '<div class="card"><h2>双代号箭线图 (ADM) <span class="sub">按已排定的活动顺序与工期自动生成 · 红=关键路径</span><button class="btn mini" data-add="tasks">+ 新增活动</button></h2><div style="overflow:auto">'+s+'</div><div class="note">箭线图法(ADM/双代号)：每条箭线代表一个活动（标注字母编号与工期，箭头指向后续事件），圆圈为事件节点；同一竖列的圆圈为同一事件，按时间先后自左向右排列，关键路径以红色加粗标出。请先在 CPM 表把活动顺序与前置关系排好，再切到本页查看箭状图。</div></div>';
+}
+
+/* ========== 视图：进度 ========== */
+function vSched(){return {body:()=>{
+  const tab=window.__schedTab||'cpm';
+  const r=calcSched();
+  if(r.err)return '<div class="card"><div class="note" style="border-color:var(--bad);color:var(--bad)">'+esc(r.err)+'</div><button class="btn" data-add="tasks" style="margin-top:10px">+ 新增活动</button></div>';
+  if(!r.acts.length)return '<div class="card"><h2>进度计划</h2><div class="empty">暂无活动，请先新增活动</div><button class="btn" data-add="tasks" style="margin-top:10px">+ 新增活动</button></div>';
+  const seg='<div class="seg"><button data-stab="cpm" class="'+(tab==='cpm'?'on':'')+'">关键路径CPM</button><button data-stab="net" class="'+(tab==='net'?'on':'')+'">前导图网络图</button><button data-stab="adm" class="'+(tab==='adm'?'on':'')+'">箭线图ADM</button><button data-stab="gantt" class="'+(tab==='gantt'?'on':'')+'">甘特图</button><button data-stab="mile" class="'+(tab==='mile'?'on':'')+'">里程碑</button></div>';
+  const add='<button class="btn" data-add="tasks">+ 新增活动</button>';
+  let panel='';
+  if(tab==='cpm'){
+    const hasPert=r.acts.some(a=>a.pert!=null);
+    const cols=[{t:'编号',k:'id'},{t:'活动',k:'name'},{t:'前置',render:a=>a.pred.join(',')||'—'}];
+    if(hasPert)cols.push({t:'O',render:a=>a.pert!=null?fmt(a.estO):'—'},{t:'M',render:a=>a.pert!=null?fmt(a.estM):'—'},{t:'P',render:a=>a.pert!=null?fmt(a.estP):'—'},{t:'期望工期',render:a=>a.pert!=null?'<b>'+fmt(a.pert)+'</b>':'—'},{t:'σ',render:a=>a.pert!=null?fmt(a.sd):'—'});
+    cols.push({t:'工期',render:a=>fmt(a.dur)},{t:'ES',k:'es'},{t:'EF',k:'ef'},{t:'LS',k:'ls'},{t:'LF',k:'lf'},{t:'总时差TF',render:a=>'<span class="tag '+(a.tf===0?'bad':'gray')+'">'+fmt(a.tf)+'</span>'},{t:'自由时差FF',k:'ff'},{t:'关键',render:a=>a.crit?'<span class="tag bad">关键</span>':'<span class="tag gray">否</span>'});
+    panel='<div class="card"><h2>活动清单与关键路径 <span class="sub">总工期 '+fmt(r.end)+' 天 · 关键活动 '+r.acts.filter(a=>a.crit).length+' 个</span>'+add+'</h2>'+ledger('tasks',cols,{rows:r.acts})+'<div class="note">ES/EF 最早开始/完成，LS/LF 最迟开始/完成，TF 总时差=LS−ES，FF 自由时差=紧后最早开始−本活动EF；TF=0 即关键路径。三点估算：期望工期=(O+4M+P)/6，σ=(P−O)/6。</div></div>';
+  }else if(tab==='net'){
+    panel='<div class="card"><h2>前导图 / 单代号网络图 <span class="sub">节点式 · 红框为关键路径</span>'+add+'</h2><div class="netwrap">'+r.acts.map(a=>'<div class="node '+(a.crit?'crit':'')+'"><div class="ntop"><div class="cell">ES '+fmt(a.es)+'</div><div class="cell" style="background:#f6f8fd">'+esc(a.id)+'</div><div class="cell">EF '+fmt(a.ef)+'</div></div><div class="nmid">'+esc(a.name)+'<br><b>'+fmt(a.dur)+'天</b></div><div class="nbot"><div class="cell">LS '+fmt(a.ls)+'</div><div class="cell" style="background:#f6f8fd">TF '+fmt(a.tf)+'</div><div class="cell">LF '+fmt(a.lf)+'</div></div></div>').join('')+'</div><div class="note">前置关系：'+r.acts.map(a=>'<b>'+esc(a.id)+'</b>←('+(a.pred.join(',')||'起点')+')').join('　')+'。红框为关键路径活动（TF=0）。</div></div>';
+  }else if(tab==='adm'){
+    panel=renderAdm(r);
+  }else if(tab==='gantt'){
+    const maxEnd=Math.max(r.end,1);
+    const bars=r.acts.map(a=>{const left=a.es/maxEnd*100,w=Math.max(a.dur/maxEnd*100,1.5),fw=a.tf/maxEnd*100;return '<div class="rowg"><div class="nm" title="'+esc(a.name)+'">'+(a.crit?'[关键] ':'')+esc(a.name)+'</div><div class="tr"><div class="bar '+(a.crit?'crit':'')+'" style="left:'+left+'%;width:'+w+'%"><span>'+fmt(a.dur)+'天</span></div>'+(a.tf>0?'<div class="float" style="left:'+(left+w)+'%;width:'+fw+'%"></div>':'')+'</div></div>'}).join('');
+    const ticks=Array.from({length:8},(_,i)=>'<span>'+fmt(Math.round(maxEnd*i/8*10)/10)+'</span>').join('');
+    panel='<div class="card"><h2>甘特图 <span class="sub">红色=关键路径 · 灰色=总时差</span>'+add+'</h2><div class="gantt"><div class="axis"><div class="nm">活动</div><div class="tr">'+ticks+'</div></div>'+bars+'</div><div class="note">横轴单位：天。进度条右侧灰色段为该活动可机动的总时差。</div></div>';
+  }else{
+    const ms=r.acts.filter(a=>a.dueRaw||a.status==='已完成').sort((x,y)=>String(x.dueRaw||'').localeCompare(String(y.dueRaw||'')));
+    panel='<div class="card"><h2>里程碑 <span class="sub">按截止日期排列的关键节点</span>'+add+'</h2>'+(ms.length?'<div class="tbl-wrap"><table><thead><tr><th>里程碑/活动</th><th>日期</th><th>负责人</th><th>状态</th></tr></thead><tbody>'+ms.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.dueRaw||'—')+'</td><td>'+esc(a.assignee||'—')+'</td><td><span class="tag '+(a.status==='已完成'?'ok':a.status==='进行中'?'warn':'gray')+'">'+esc(a.status)+'</span></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">在活动里填写「截止日期/里程碑」后即可在此展示</div>')+'<div class="note">里程碑是零工期的关键时点，通常对应阶段交付、评审或验收。</div></div>';
+  }
+  var warnNote=(r.missing&&r.missing.length)?'<div class="card"><div class="note" style="border-color:var(--warn);color:#8a5b00">⚠ 检测到未匹配的前置活动编号：'+esc(r.missing.join('、'))+'。可能因活动编号被修改或删除导致引用失效，请修正相关活动的「前置活动编号」，否则对应的依赖连线不会显示。</div></div>':'';
+  return warnNote+seg+panel;
+},after(){$$('[data-stab]').forEach(b=>b.onclick=()=>{window.__schedTab=b.dataset.stab;render()})}}}
+
+/* ========== 视图：成本 ========== */
+function vCost(){return {body:()=>{
+  const e=calcEVM(),ct=costTotals();const J=(v,b)=>v>b?'ok':v<b?'bad':'warn';
+  const estCalc=it=>{let ex=0,sd=0;if(it.method==='参数估算'){ex=(Number(it.units)||0)*(Number(it.unitCost)||0)}else{const o=Number(it.o),m=Number(it.m),p=Number(it.p);if([o,m,p].every(x=>x!=null&&!isNaN(x))){ex=(o+4*m+p)/6;sd=(p-o)/6}}return {e:ex,sd:sd}};
+  const estRows=DB.estItems||[];const estTotal=estRows.reduce((s,it)=>s+estCalc(it).e,0);const estSd=estRows.reduce((s,it)=>s+estCalc(it).sd,0);
+  return ''+
+  '<div class="card"><h2>成本估算 <span class="sub">三点估算 期望=(O+4M+P)/6，σ=(P−O)/6；参数估算 = 数量 × 单位成本</span><button class="btn" data-add="estItems">+ 估算项</button></h2>'+
+  ledger('estItems',[{t:'估算项',k:'name'},{t:'方法',k:'method'},{t:'乐观O',render:it=>(it.o!==''&&it.o!=null)?fmt(it.o):'—'},{t:'最可能M',render:it=>(it.m!==''&&it.m!=null)?fmt(it.m):'—'},{t:'悲观P',render:it=>(it.p!==''&&it.p!=null)?fmt(it.p):'—'},{t:'数量',render:it=>(it.units!==''&&it.units!=null)?fmt(it.units):'—'},{t:'单位成本',render:it=>(it.unitCost!==''&&it.unitCost!=null)?fmt(it.unitCost):'—'},{t:'期望成本',render:it=>'<b>'+fmt(estCalc(it).e)+'</b>'},{t:'σ',render:it=>fmt(estCalc(it).sd)}],{foot:()=>'<tfoot><tr><td colspan="7">估算合计</td><td><b>'+fmt(estTotal)+'</b></td><td>'+fmt(estSd)+'</td></tr></tfoot>'})+
+  '<div class="note">三点估算(贝塔/PERT)用于不确定性较高的工作包；参数估算按历史单位成本×工作量。各估算项期望成本合计即为项目成本估算值，可据此建立成本基准；σ 合计可作为应急储备参考。</div></div>'+
+  '<div class="card"><h2>成本明细与基准 <span class="sub">成本基准=直接+间接+应急储备；预算=成本基准+管理储备</span><button class="btn" data-add="costItems">+ 成本项</button></h2>'+
+  ledger('costItems',[{t:'名称',k:'name'},{t:'类别',render:c=>'<span class="tag '+(c.type==='管理储备'?'gray':c.type==='应急储备'?'warn':'')+'">'+esc(c.type)+'</span>'},{t:'金额(元)',render:c=>fmt(c.amount)},{t:'说明',k:'note'}],{foot:()=>''.concat('<tfoot><tr><td colspan="2">成本基准合计</td><td>'+fmt(ct.baseline)+'</td><td></td></tr><tr><td colspan="2">项目预算合计(含管理储备)</td><td>'+fmt(ct.budget)+'</td><td></td></tr></tfoot>')})+
+  '<div class="note">应急储备应对「已知-未知」(计入成本基准)；管理储备应对「未知-未知」(不计入基准，计入预算)。可点下方按钮把预算同步到挣值 BAC。</div><button class="btn ghost mini" data-act="syncBac" style="margin-top:10px">同步预算到 BAC ('+fmt(ct.budget)+')</button></div>'+
+  '<div class="card"><h2>挣值录入</h2><div class="grid2"><div class="field"><label>BAC 完工预算</label><input type="number" data-e="bac" value="'+esc(DB.evm.bac)+'"><div class="tip">项目总预算，一般取成本基准或预算</div></div><div class="field"><label>PV 计划值</label><input type="number" data-e="pv" value="'+esc(DB.evm.pv)+'"><div class="tip">截至当期计划完成工作的预算</div></div></div><div class="grid2"><div class="field"><label>EV 挣值</label><input type="number" data-e="ev" value="'+esc(DB.evm.ev)+'"><div class="tip">已完成工作的预算值</div></div><div class="field"><label>AC 实际成本</label><input type="number" data-e="ac" value="'+esc(DB.evm.ac)+'"><div class="tip">已完成工作的实际花费</div></div></div></div>'+
+  '<div class="card"><h2>当前绩效（截至当期）</h2><div class="kpis">'+
+  '<div class="kpi"><div class="l">CV 成本偏差</div><div class="v '+J(e.cv,0)+'">'+fmt(e.cv)+'</div><div class="f">EV−AC · '+(e.cv>=0?'节支':'超支')+'</div></div>'+
+  '<div class="kpi"><div class="l">SV 进度偏差</div><div class="v '+J(e.sv,0)+'">'+fmt(e.sv)+'</div><div class="f">EV−PV · '+(e.sv>=0?'提前':'滞后')+'</div></div>'+
+  '<div class="kpi"><div class="l">CPI 成本绩效指数</div><div class="v '+J(e.cpi,1)+'">'+fmt2(e.cpi)+'</div><div class="f">EV/AC · '+(e.cpi>=1?'良好':'偏差')+'</div></div>'+
+  '<div class="kpi"><div class="l">SPI 进度绩效指数</div><div class="v '+J(e.spi,1)+'">'+fmt2(e.spi)+'</div><div class="f">EV/PV · '+(e.spi>=1?'良好':'偏差')+'</div></div>'+
+  '</div></div>'+
+  '<div class="card"><h2>完工预测（EAC / ETC / VAC / TCPI）</h2><div class="tbl-wrap"><table><thead><tr><th>方法/指标</th><th>公式</th><th>结果</th><th>说明</th></tr></thead><tbody>'+
+  '<tr><td>EAC①(典型偏差)</td><td><span class="formula">BAC/CPI</span></td><td><b>'+fmt(e.eac1)+'</b></td><td>偏差将持续，按当前成本效率推算</td></tr>'+
+  '<tr><td>EAC②(非典型偏差)</td><td><span class="formula">AC+(BAC−EV)</span></td><td><b>'+fmt(e.eac2)+'</b></td><td>偏差为一次性，剩余按预算执行</td></tr>'+
+  '<tr><td>EAC③(成本进度复合)</td><td><span class="formula">AC+(BAC−EV)/(CPI×SPI)</span></td><td><b>'+fmt(e.eac3)+'</b></td><td>同时受成本与进度影响</td></tr>'+
+  '<tr><td>ETC 完工尚需估算</td><td><span class="formula">EAC①−AC</span></td><td>'+fmt(e.etc1)+'</td><td>按典型偏差的剩余所需成本</td></tr>'+
+  '<tr><td>VAC 完工偏差</td><td><span class="formula">BAC−EAC①</span></td><td><span class="tag '+J(e.vac1,0)+'">'+fmt(e.vac1)+'</span></td><td>'+(e.vac1>=0?'预计结余':'预计超支')+'</td></tr>'+
+  '<tr><td>TCPI(以BAC为目标)</td><td><span class="formula">(BAC−EV)/(BAC−AC)</span></td><td>'+fmt2(e.tcpiBac)+'</td><td>剩余工作需达到的成本效率</td></tr>'+
+  '<tr><td>TCPI(以EAC为目标)</td><td><span class="formula">(BAC−EV)/(EAC−AC)</span></td><td>'+fmt2(e.tcpiEac)+'</td><td>按新预算的剩余成本效率</td></tr>'+
+  '</tbody></table></div><div class="note">TCPI>1 表示剩余工作需比计划更高效率才能完成，压力大；TCPI<1 表示较宽松。</div></div>'+
+  '<div class="card"><h2>挣值三值对比</h2>'+barChart([['PV',e.pv,'gray'],['EV',e.ev,'ok'],['AC',e.ac,'bad']])+'</div>';
+},after(){$$('[data-e]').forEach(el=>el.onchange=()=>{DB.evm[el.dataset.e]=Number(el.value)||0;save()})}}}
+
+/* ========== 通用台账视图 ========== */
+const G={
+  qty:{list:'quality',cols:[{t:'编号',k:'id'},{t:'检查项',k:'name'},{t:'标准',k:'std'},{t:'结果',render:r=>'<span class="tag '+(r.result==='合格'?'ok':r.result==='不合格'?'bad':'gray')+'">'+esc(r.result)+'</span>'},{t:'偏差',k:'gap'},{t:'纠正措施',k:'fix'}]},
+  res:{list:'resources',cols:[{t:'编号',k:'id'},{t:'资源名称',k:'name'},{t:'类型',k:'type'},{t:'数量',k:'qty'},{t:'分配任务',k:'task'},{t:'使用率',render:r=>esc(r.rate)+'%'}]},
+  com:{list:'comms',cols:[{t:'编号',k:'id'},{t:'沟通事项',k:'name'},{t:'对象',k:'to'},{t:'方式',k:'way'},{t:'频率',k:'freq'},{t:'责任人',k:'owner'}]},
+  proc:{list:'procs',cols:[{t:'编号',k:'id'},{t:'采购项',k:'name'},{t:'自制/外购',render:r=>'<span class="tag '+(r.method==='自制'?'ok':'')+'">'+esc(r.method||'外购')+'</span>'},{t:'供应商',k:'vendor'},{t:'合同金额',render:r=>fmt(r.amount)},{t:'验收',k:'accept'},{t:'付款',k:'pay'}]}
+};
+function generic(key){const g=G[key];return {body:()=>''.concat('<div class="card"><h2>',MODS[key].title,'台账 <span class="sub">共 ',(DB[g.list]||[]).length,' 条</span><button class="btn" data-add="',g.list,'">+ 新增记录</button></h2>',ledger(g.list,g.cols),'</div>')}}
+
+/* ========== 视图：资源（直方图） ========== */
+function vRes(){return {body:()=>{const list=DB.resources;return ''+
+'<div class="card"><h2>资源台账 <span class="sub">共 '+list.length+' 项</span><button class="btn" data-add="resources">+ 新增资源</button></h2>'+ledger('resources',G.res.cols)+'</div>'+
+'<div class="card"><h2>资源使用率直方图 <span class="sub">用于资源平衡/平滑分析</span></h2>'+barChart(list.map(r=>[r.name,Number(r.rate)||0,(Number(r.rate)>=100?'bad':'ok')]),{max:120,suffix:'%'})+'</div>'}}}
+
+/* ========== 视图：沟通（渠道数） ========== */
+function vCom(){return {body:()=>{const n=(window.__n!=null)?window.__n:Math.max(2,(DB.stakes.length+1)||2);const ch=n*(n-1)/2;return ''+
+'<div class="card"><h2>沟通渠道数计算 <span class="sub">经典考点：渠道数 = n(n−1)/2</span></h2><div class="calc-in"><div class="field"><label>相关方/成员人数 n</label><input type="number" id="chanN" min="1" value="'+esc(n)+'"></div><div class="kpi" style="min-width:150px"><div class="l">沟通渠道数</div><div class="v">'+fmt(ch)+'</div><div class="f">n = '+n+'</div></div><div class="kpi" style="min-width:190px"><div class="l">增加 1 人后</div><div class="v">'+fmt((n+1)*n/2)+'</div><div class="f">新增 '+fmt((n+1)*n/2-ch)+' 条</div></div></div><div class="note">每增加一名成员，沟通渠道数按 n 递增，常用于评估沟通复杂度与变更影响。</div></div>'+
+'<div class="card"><h2>沟通台账 <span class="sub">共 '+DB.comms.length+' 项</span><button class="btn" data-add="comms">+ 新增事项</button></h2>'+ledger('comms',G.com.cols)+'</div>'},
+after(){const inp=$('#chanN');if(inp)inp.oninput=()=>{window.__n=Number(inp.value)||1;render()}}}}
+
+/* ========== 视图：风险（矩阵 + EMV） ========== */
+function vRisk(){return {body:()=>{const M={高:3,中:2,低:1};const order=['低','中','高'];
+  const cell=(ip,imp)=>{const cnt=DB.risks.filter(k=>k.p===ip&&k.i===imp).length;const score=M[ip]*M[imp];const bg=score>=6?'#d33a3a':score>=3?'#d98600':'#0a9d5c';return '<div class="cell" style="background:'+bg+'">'+cnt+'<small>'+score+'分</small></div>'};
+  let rows='';for(let ri=2;ri>=0;ri--){rows+='<div class="mh">影响'+order[ri]+'</div>';for(let ci=0;ci<3;ci++)rows+=cell(order[ci],order[ri])}
+  const emv=r=>{const wp=Number(r.winProb)||0;const lp=(r.loseProb==null||r.loseProb==='')?(100-wp):(Number(r.loseProb)||0);const wv=Number(r.winVal)||0;const lv=Number(r.loseVal)||0;return {wp:wp,lp:lp,wv:wv,lv:lv,v:wp/100*wv-lp/100*lv};};
+  const hasEmv=r=>(r.winProb!==''&&r.winProb!=null)||(r.winVal!==''&&r.winVal!=null)||(r.loseVal!==''&&r.loseVal!=null);
+  const emvRows=DB.risks.filter(hasEmv);
+  return ''+
+  '<div class="card"><h2>风险登记 <span class="sub">共 '+DB.risks.length+' 条</span><button class="btn" data-add="risks">+ 新增风险</button></h2>'+ledger('risks',[{t:'编号',k:'id'},{t:'描述',k:'name'},{t:'类型',render:r=>'<span class="tag '+(r.kind==='机会'?'ok':'bad')+'">'+esc(r.kind||'威胁')+'</span>'},{t:'概率',k:'p'},{t:'影响',k:'i'},{t:'等级',render:r=>{const s=(M[r.p]||0)*(M[r.i]||0);const lv=s>=6?'高':s>=3?'中':'低';return '<span class="tag '+(lv==='高'?'bad':lv==='中'?'warn':'gray')+'">'+lv+'</span>'}},{t:'EMV',render:r=>hasEmv(r)?fmt(emv(r).v)+'元':'—'}])+'</div>'+
+  '<div class="card"><h2>概率—影响矩阵</h2><div class="matrix3"><div class="mh"></div><div class="mh">低</div><div class="mh">中</div><div class="mh">高</div>'+rows+'<div class="mh"></div><div class="mh" style="grid-column:span 3">概率 →</div></div><div class="note">格子内为该风险条数与概率×影响分值。红=高风险(优先应对)，橙=中，绿=低。</div></div>'+
+  '<div class="card"><h2>EMV 预期货币价值 <span class="sub">EMV = 成功概率 × 成功净收益 − 失败概率 × 失败净亏损</span></h2>'+(emvRows.length?'<div class="tbl-wrap"><table><thead><tr><th>风险</th><th>类型</th><th>成功概率</th><th>成功净收益</th><th>失败概率</th><th>失败净亏损</th><th>EMV</th></tr></thead><tbody>'+emvRows.map(r=>{const e=emv(r);return '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.kind||'威胁')+'</td><td>'+fmt(e.wp)+'%</td><td>'+fmt(e.wv)+'</td><td>'+fmt(e.lp)+'%</td><td>'+fmt(e.lv)+'</td><td><b>'+fmt(e.v)+'</b></td></tr>'}).join('')+'</tbody><tfoot><tr><td colspan="6">EMV 合计</td><td><b>'+fmt(emvRows.reduce((s,r)=>s+emv(r).v,0))+'</b></td></tr></tfoot></table></div>':'<div class="empty">在风险中填写「成功概率%」「成功净收益」「失败净亏损」后自动计算 EMV</div>')+'<div class="note">EMV = 成功概率×成功净收益 + 失败概率×净亏损（净亏损为负向，故以「− 失败概率×失败净亏损」体现）。失败概率留空时自动按 100%−成功概率 计算。多方案比较时各方案 EMV 求和后取最优（决策树法）。</div></div>'}}}
+
+/* ========== 视图：相关方（方格） ========== */
+function vStk(){return {body:()=>{const place=(pw,it)=>DB.stakes.filter(s=>s.power===pw&&s.interest===it).map(s=>'<span class="pill">'+esc(s.name)+'</span>').join('');
+  const Q=(title,strategy,pw,it)=>'<div class="q"><h4>'+title+' · <span style="color:var(--sub);font-weight:400">'+strategy+'</span></h4>'+(place(pw,it)||'<span style="color:#b9c2d0;font-size:12px">（空）</span>')+'</div>';
+  return ''+
+  '<div class="card"><h2>权力—利益方格 <span class="sub">按权力×利益定位管理策略</span></h2><div class="axis-y">↑ 权力高</div>'+
+  '<div class="grid2x2">'+Q('重点管理','权力高·利益高：全程深度参与','高','高')+Q('令其满意','权力高·利益低：保持满意','高','低')+'</div>'+
+  '<div class="grid2x2">'+Q('随时告知','权力低·利益高：及时告知','低','高')+Q('监督','权力低·利益低：投入最少精力','低','低')+'</div>'+
+  '<div class="note">四象限：权力高+利益高→重点管理；权力高+利益低→令其满意；权力低+利益高→随时告知；权力低+利益低→监督。中档相关方就近归入相邻象限。</div></div>'+
+  '<div class="card"><h2>相关方登记 <span class="sub">共 '+DB.stakes.length+' 位</span><button class="btn" data-add="stakes">+ 新增相关方</button></h2>'+ledger('stakes',[{t:'编号',k:'id'},{t:'相关方',k:'name'},{t:'角色',k:'role'},{t:'权力',k:'power'},{t:'利益',k:'interest'},{t:'管理策略',k:'strategy'}])+'</div>'}}}
+
+/* ========== 视图：变更 ========== */
+function vChg(){return {body:()=>''.concat('<div class="card"><h2>变更申请单 <span class="sub">共 ',DB.changes.length,' 单</span><button class="btn" data-add="changes">+ 新增变更</button></h2>',ledger('changes',[{t:'编号',k:'id'},{t:'申请人',k:'who'},{t:'变更内容',k:'content'},{t:'影响范围',k:'scope'},{t:'评估意见',k:'assess'},{t:'状态',render:r=>'<span class="tag '+(['已批准','已落地','已关闭'].includes(r.status)?'ok':r.status==='已驳回'?'bad':'warn')+'">'+esc(r.status)+'</span>'},{t:'版本',k:'ver'}]),'</div>','<div class="card"><h2>变更日志 <span class="sub">操作留痕</span></h2>',ledger('changeLogs',[{t:'时间',k:'time'},{t:'记录',k:'text'}],{noEdit:true}),'</div>')}}
+
+/* ========== 简易条形图（纯SVG） ========== */
+function barChart(items,opts){opts=opts||{};const W=680,padL=90,padR=40,barH=30,gap=16;const H=items.length*(barH+gap)+20;const max=opts.max||Math.max.apply(null,[1].concat(items.map(i=>i[1]||0)));const cm={ok:'#1b9e5a',bad:'#c43a2a',gray:'#8a7d6b',brand:'#f5a800'};const rows=items.map((it,i)=>{const val=it[1]||0,w=Math.max((val/max)*(W-padL-padR),2),y=10+i*(barH+gap);const col=cm[it[2]]||cm.brand;return '<text x="0" y="'+(y+barH/2+5)+'" font-size="13" fill="#5a6a86">'+esc(it[0]).slice(0,8)+'</text><rect x="'+padL+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="6" fill="'+col+'"></rect><text x="'+(padL+w+8)+'" y="'+(y+barH/2+5)+'" font-size="13" fill="#3a4a66">'+fmt(val)+(opts.suffix||'')+'</text>'}).join('');return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">'+rows+'</svg>'}
+
+function toast(msg){let t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#141414;color:#ffb703;border:1px solid #ffb703;padding:11px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(10,20,50,.3);z-index:400;font-size:13.5px;display:flex;align-items:center;gap:14px;max-width:90%;opacity:0;transition:.2s';document.body.appendChild(t)}t.innerHTML='<span>'+esc(msg)+'</span>';t.style.opacity='1';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.style.opacity='0'},4500);return t}
+function toastUndo(msg,onUndo){const t=toast(msg);const b=document.createElement('button');b.textContent='撤销删除';b.style.cssText='background:#ffb703;color:#1a1814;font-weight:700;border:none;border-radius:7px;padding:5px 12px;cursor:pointer;font-size:13px;flex:none';b.onclick=()=>{clearTimeout(t._tm);onUndo();t.style.opacity='0'};t.appendChild(b)}
+function safeConfirm(opt){return new Promise(res=>{const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.65);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px';const card=document.createElement('div');card.style.cssText='background:#fff;border-radius:16px;max-width:440px;width:100%;box-shadow:0 30px 80px rgba(10,20,50,.3);overflow:hidden';const extra=opt.requireText?("<div style=\"margin-top:12px\"><input data-confirm-text placeholder='请输入“"+esc(opt.requireText)+"”以确认' style=\"width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px\"></div>"):'';card.innerHTML='<div style="padding:17px 22px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line)">'+esc(opt.title||'确认操作')+'</div><div style="padding:16px 22px;font-size:14px;color:#43536e;line-height:1.75">'+(opt.html||esc(opt.message||''))+extra+'</div><div style="padding:14px 22px;display:flex;justify-content:flex-end;gap:10px;background:#fafbfe;border-top:1px solid var(--line)"><button class="btn ghost" data-c="0">取消</button><button class="btn" data-c="1" style="background:var(--bad);border-color:var(--bad)">'+esc(opt.confirmText||'确认删除')+'</button></div>';wrap.appendChild(card);document.body.appendChild(wrap);const ok=card.querySelector('[data-c="1"]');function done(v){wrap.remove();res(v)}if(opt.requireText){ok.disabled=true;ok.style.opacity=.5;ok.style.cursor='not-allowed';const inp=card.querySelector('[data-confirm-text]');const chk=()=>{const m=inp.value.trim()===opt.requireText;ok.disabled=!m;ok.style.opacity=m?1:.5;ok.style.cursor=m?'pointer':'not-allowed'};inp.oninput=chk;setTimeout(()=>inp.focus(),60)}card.querySelector('[data-c="0"]').onclick=()=>done(false);ok.onclick=()=>{if(ok.disabled)return;done(true)};wrap.onclick=e=>{if(e.target===wrap)done(false)}})}
+
+/* ========== 打包(Tauri/Pake)兼容工具 ========== */
+function alertBox(msg){return new Promise(res=>{
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(10,8,5,.55);display:flex;align-items:center;justify-content:center;z-index:600;padding:20px';
+  const card=document.createElement('div');
+  card.style.cssText='background:#fff;border-radius:14px;max-width:400px;width:100%;box-shadow:0 30px 80px rgba(10,20,50,.35);overflow:hidden';
+  card.innerHTML='<div style="padding:20px 22px;font-size:15px;color:#2a3550;line-height:1.7">'+esc(msg)+'</div><div style="padding:12px 22px 16px;display:flex;justify-content:flex-end"><button class="btn" data-a-ok>知道了</button></div>';
+  wrap.appendChild(card);document.body.appendChild(wrap);
+  const done=()=>{wrap.remove();res(true)};
+  card.querySelector('[data-a-ok]').onclick=done;
+  wrap.onclick=e=>{if(e.target===wrap)done()};
+})}
+async function exportJSON(){
+  const out={cur:PRJ.cur,data:{[PRJ.cur]:DB}};
+  const text=JSON.stringify(out,null,2);
+  const name=(DB.meta.name||'项目数据')+'.json';
+  const T=window.__TAURI__;
+  try{
+    if(T&&T.dialog&&T.dialog.save&&T.fs&&T.fs.writeTextFile){
+      const path=await T.dialog.save({defaultPath:name,filters:[{name:'JSON',extensions:['json']}]});
+      if(path){await T.fs.writeTextFile(path,text);toast('已导出：'+name);}
+      return;
+    }
+  }catch(e){}
+  try{
+    const blob=new Blob([text],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=name;
+    document.body.appendChild(link);link.click();document.body.removeChild(link);
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }catch(e){alertBox('导出失败：'+e.message)}
+}
+function printPage(){
+  const T=window.__TAURI__;
+  try{
+    if(T&&T.window&&T.window.getCurrent&&T.window.getCurrent().print){T.window.getCurrent().print();return}
+  }catch(e){}
+  window.print();
+}
+
+/* ========== 全局事件 ========== */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-nav]');if(nav){cur=nav.dataset.nav;buildNav();render();return}
+  const add=e.target.closest('[data-add]');if(add){openForm(add.dataset.add,null);return}
+  const ed=e.target.closest('[data-edit]');if(ed){const p=ed.dataset.edit.split(':');openForm(p[0],+p[1]);return}
+  const del=e.target.closest('[data-del]');if(del){const p=del.dataset.del.split(':');const list=p[0],i=+p[1];const arr=list==='wbs'?DB.scope.wbs:DB[list];const row=arr&&arr[i];if(!row)return;const nm=esc(row.name||row.id||'该记录');let impact='';if(list==='tasks'){const rid=String(row.id||'').toUpperCase();const refBy=DB.tasks.filter((t,ti)=>ti!==i&&String(t.pred||'').split(/[,，\s]+/).filter(Boolean).some(x=>String(x).toUpperCase()===rid)).length;const refReq=DB.reqs.filter(r=>String(r.tasks||'').split(/[,，\s]+/).filter(Boolean).some(x=>String(x).toUpperCase()===rid)).length;const ps=[];if(refBy)ps.push(refBy+' 个活动把它作为前置');if(refReq)ps.push(refReq+' 条需求关联它');if(ps.length)impact='<div style="margin-top:8px;color:var(--bad)">⚠ 该活动正被引用：'+esc(ps.join('；'))+'，删除后这些引用将失效，相关图表连线会变化。</div>';}const tip=list==='tasks'?'<div style="margin-top:8px;color:var(--sub)">删除后，关键路径、网络图、箭线图、甘特图、里程碑及概览统计将自动同步刷新，可在提示条点「撤销删除」恢复。</div>':'<div style="margin-top:8px;color:var(--sub)">删除后可在提示条点「撤销删除」恢复。</div>';safeConfirm({title:'删除确认',html:'<div>确定要删除 <b>'+nm+'</b> 吗？</div>'+impact+tip}).then(ok=>{if(!ok)return;const removed=arr.splice(i,1)[0];save();toastUndo('已删除「'+(removed.name||removed.id||'记录')+'」',()=>{arr.splice(Math.min(i,arr.length),0,removed);save();toast('已撤销，记录已恢复')})});return}
+  const pj=e.target.closest('[data-proj]');if(pj){const a=pj.dataset.proj;if(a==='new'){const el=$('#newProjName');addProject(el?el.value:'')}else if(a==='switch'){switchProject(pj.dataset.pid)}else if(a==='del'){deleteProject(pj.dataset.pid)}return}
+  const act=e.target.closest('[data-act]');if(act){handleAct(act.dataset.act);return}
+  if(e.target.id==='mask')closeForm();
+});
+function handleAct(a){
+  if(a==='export'){exportJSON()}
+  else if(a==='import'){$('#fileIn').click()}
+  else if(a==='print'){printPage()}
+  else if(a==='reset'){safeConfirm({title:'清空全部数据',confirmText:'确认清空',requireText:'确认清空',html:'<div>此操作将<b style="color:var(--bad)">永久清空所有项目档案</b>及其全部数据，且不可恢复。</div><div style="margin-top:8px;color:var(--sub)">建议先点左下角「导出」备份后再清空。</div>'}).then(ok=>{if(!ok)return;PRJ={cur:'P1',data:{P1:structuredClone(blank)}};DB=PRJ.data[PRJ.cur];save();toast('已清空全部项目档案')})}
+  else if(a==='syncBac'){DB.evm.bac=costTotals().budget;save()}
+}
+$('#fileIn').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const nm=normalize(JSON.parse(r.result));Object.keys(nm.data).forEach(k=>{let id=k;while(PRJ.data[id])id=id+'_i';PRJ.data[id]=nm.data[k]});PRJ.cur=Object.keys(PRJ.data).pop();DB=PRJ.data[PRJ.cur];save();alertBox('导入成功，已作为项目档案加入')}catch(e){alertBox('文件解析失败')}};r.readAsText(f);ev.target.value=''};
+buildNav();render();
+</script>
+</body>
+</html>
